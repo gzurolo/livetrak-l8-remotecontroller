@@ -436,20 +436,24 @@ class Regler{constructor(el,max,weg,befehl,lies,name,text,mitte){Object.assign(t
   male(){const c=this.cv,b=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1,k=[this.w,b,h,r].join();if(!b||k===this.schl) return;this.schl=k;c.width=b*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);this.bild(g,b,h);if(this.tx) this.tx.textContent=this.text(this.w);this.kasten?.classList.toggle('anders',this.w!==this.mitte);}}
 const STILL=-99,KH=46,RAND=KH/2+6;
 const KAPPE={grau:['#d9dcdf','#989ca2','#70747a','#a0a4aa','#62666c'],blau:['#8fbcff','#3f82f0','#2a62c4','#4a8cf6','#1f4fa6'],rot:['#ff9a94','#e2433c','#ad2822','#ea4d46','#8f1f1a']};
-// The nine LEDs on the mixer light up from these dBFS values. At each of them the bar is as high as the LED chain.
+// Small meters without a scale: evenly spaced like the nine LEDs on the mixer (values in dBFS, read from the firmware).
 const LEDS=[-60,-48,-36,-30,-24,-18,-12,-6,-3,-.25],ledH=x=>{if(x<=-60) return 0;for(let i=1;i<10;i++) if(x<LEDS[i]) return(i-1+(x-LEDS[i-1])/(LEDS[i]-LEDS[i-1]))/9;return 1;};
+// Level in the fader slot: position on the printed scale, so that −5 dB is next to the −5. 0 is full scale. Below −40 dB the bar runs out until −60 dB.
+const skalaW=x=>{let i=13;while(i<123&&FDB[i+1]<=x) i++;return i>=123?123:i+Math.max(0,x-FDB[i])/(FDB[i+1]-FDB[i]);};
 class Fader extends Regler{constructor(e,...a){super(e,127,()=>e.clientHeight-2*RAND,...a);this.pg=mach('div','pg',e);this.pk=mach('div','pk',e);this.kv=mach('canvas','kappe',e);const p=this.pw=mach('button','pw',e);p.type='button';p.tabIndex=-1;
     p.addEventListener('pointerdown',x=>{x.stopPropagation();x.preventDefault();});p.onclick=()=>{this.cl='';this.zeigPegel(STILL,false,false);};this.cl='';this.v=this.sp=STILL;this.st=0;this.pt=0;}
   // Level in dB, fast up, slow down; the peak stays for 1.5 s, the clip mark until it is tapped
   zeigPegel(v,ein,ca){const t=performance.now(),d=Math.min(300,t-this.pt);this.pt=t;this.v=Math.max(v,this.v-d*.12,STILL);if(v>=this.sp||t-this.st>1500){this.sp=v;this.st=t;}
     if(ein) this.cl='CLIP IN';else if(v>=-.25&&!this.cl) this.cl='CLIP';
-    const k=Math.round(ledH(this.v)*200)/2,s=Math.round(ledH(this.sp)*200)/2,x=this.cl||(this.sp<=-60?'':(ca?'≈':'')+(this.sp<-.5?'−':'')+Math.abs(Math.round(this.sp)));
-    if(k!==this.k1){this.k1=k;this.pg.style.clipPath='inset('+(100-k)+'% 0 0 0)';if(this.mi) for(const m of this.mi) m.style.clipPath='inset(0 '+(100-k)+'% 0 0)';}if(s!==this.k2){this.k2=s;this.pk.style.opacity=s?'.9':'0';this.pk.style.transform='translateY('+(-s/100*(this.ph||0))+'px)';}
+    this.lz=v;this.lc=ca;const k=Math.round(this.hoch(this.v)*400)/4,s=Math.round(this.hoch(this.sp)*400)/4,n=Math.round(ledH(this.v)*200)/2,x=this.cl||(this.sp<=-60?'':(ca?'≈':'')+(this.sp<-.5?'−':'')+Math.abs(Math.round(this.sp)));
+    if(k!==this.k1){this.k1=k;this.pg.style.clipPath='inset('+(100-k)+'% 0 0 0)';}if(n!==this.k4){this.k4=n;if(this.mi) for(const m of this.mi) m.style.clipPath='inset(0 '+(100-n)+'% 0 0)';}if(s!==this.k2){this.k2=s;this.pk.style.opacity=s?'.9':'0';this.pk.style.transform='translateY('+(-s/100*(this.ph||0))+'px)';}
     if(x!==this.k3){this.k3=x;this.pw.textContent=x;this.wn?.classList.toggle('clip',!!this.cl);if(this.mt){this.mt.textContent=x||'–';this.mt.classList.toggle('clip',!!this.cl);this.mt.setAttribute('aria-label',this.cl?T('Übersteuert, antippen zum Löschen'):T('Pegel {0} dB',x||T('still')));}this.pw.classList.toggle('clip',!!this.cl);this.pw.setAttribute('aria-label',this.cl?this.cl==='CLIP'?T('Übersteuert, antippen zum Löschen'):T('Eingang übersteuert, antippen zum Löschen'):T('Pegel {0} dB',x||T('still')));this.pw.title=this.cl==='CLIP IN'?T('Der Eingang war übersteuert: GAIN am Pult zurückdrehen'):this.cl?T('Hier war Vollaussteuerung erreicht'):'';}this.pw.classList.toggle('nah',!this.cl&&this.sp>=-3);}
+  // Share of the slot (0-1), which starts 10 px below fader position 0
+  hoch(x){if(x<=-60||!this.ph) return 0;const f=w=>(10+w/127*(this.ph-20))/this.ph;return x<-40?(x+60)/20*f(13):f(skalaW(x));}
   bild(g,b,h){const y=w=>h-RAND-(w/127)*(h-2*RAND),x=Math.round(b*.56);g.textAlign='right';g.textBaseline='middle';g.font='600 10px -apple-system,Helvetica,Arial,sans-serif';
     for(const [w,t] of (h<230?[[123,'+10'],[94,'0'],[54,'−10'],[13,'−40']]:[[123,'+10'],[114,'+5'],[94,'0'],[74,'−5'],[54,'−10'],[33,'−20'],[13,'−40'],[0,'−∞']])){g.fillStyle=w===94?'#fff':'#a7acb3';g.fillRect(x-13,y(w)-(w===94?1:.5),26,w===94?2:1);if(b>46) g.fillText(t,x-21,y(w));}
     g.fillStyle='#08090a';g.beginPath();g.roundRect(x-4.5,RAND-10,9,h-2*RAND+20,4.5);g.fill();
-    this.ph=h-2*RAND+20;this.k2=-1;for(const q of [this.pg,this.pk]) q.style.left=x-4.5+'px';this.pg.style.top=RAND-10+'px';this.pg.style.height=this.ph+'px';this.pk.style.top=RAND-12+this.ph+'px';this.pw.style.left=x+'px';
+    this.ph=h-2*RAND+20;this.k1=this.k2=-1;{const q=x=>(this.hoch(x)*100).toFixed(1)+'%';this.pg.style.background=`linear-gradient(0deg,#1f9d4c 0,#2fd06c ${q(-12)},#e9d43a ${q(-6)},#ffb020 ${q(-3)},#ff3b30 ${q(-.5)})`;}for(const q of [this.pg,this.pk]) q.style.left=x-4.5+'px';this.pg.style.top=RAND-10+'px';this.pg.style.height=this.ph+'px';this.pk.style.top=RAND-12+this.ph+'px';this.pw.style.left=x+'px';
     const c=this.kv,q=devicePixelRatio||1;c.width=b*q;c.height=h*q;g=c.getContext('2d');g.scale(q,q);
     const kb=Math.min(36,b-14),ky=y(this.w)-KH/2,kx=x-kb/2,v=g.createLinearGradient(0,ky,0,ky+KH);(this.kappe||KAPPE.grau).forEach((f,i)=>v.addColorStop([0,.42,.5,.58,1][i],f));
     g.shadowColor='#000a';g.shadowBlur=7;g.shadowOffsetY=4;g.fillStyle=v;g.beginPath();g.roundRect(kx,ky,kb,KH,4);g.fill();g.shadowColor='transparent';
@@ -758,6 +762,8 @@ function pegel([aus,ein]){if(!S) return;pegelF.forEach((r,i)=>{let v=aus[i],ca=f
     r.zeigPegel(v,e>=-.25&&!digital(i),ca);});kpPegel(aus,ein);wache(ein);}
 // Channel 7: 0 LINE, 1 USB, 2 SOUND PAD. Channel 8: 0 LINE, 1 smartphone, 2 USB, 3 SOUND PAD. Digital sources reach 0 dB without clipping.
 const digital=i=>i===6?S.quelle?.[0]!==0:i===7?!(S.quelle?.[1]<2):false;
+// The Mac only sends changes. If the level stays the same, for example in silence, bar and peak still fall back to the last value.
+setInterval(()=>{const t=performance.now();for(const r of pegelF) if(r.lz!=null&&t-r.pt>150&&(r.v>r.lz||r.sp>r.lz)) r.zeigPegel(r.lz,false,r.lc);},80);
 const pegelAus=()=>pegelF.forEach(r=>{r.v=r.sp=STILL;r.st=0;r.zeigPegel(STILL,false,false);});
 const neuMalen=()=>{alle.forEach(r=>r.male());kurven();};
 // Sound view: always one column. In landscape name and value are next to the knob (flach), in portrait above and below (schmal).

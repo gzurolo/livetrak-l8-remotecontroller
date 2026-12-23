@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17181a"><link rel="icon" href="data:,"><title>L-8</title>
+<style>
+:root{--pult:#26282b;--rand:#0d0e0f;--linie:#4b4f55;--text:#eceef0;--matt:#a7acb3;--rot:#ff4a3d;--gruen:#4fd66a;--gelb:#ffc93c;--blau:#58b6ff;--H:#5ec8f2;--M:#b9a0ff;--L:#ff9f5a;--C:#8fd97a;--K:#ffd04a;--E:#5f9bff;--P:#ff5454;--1:#ffe066;--2:#ff8ad1;--3:#7ee0c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#141517;color:var(--text);font:600 13px/1.2 -apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;touch-action:manipulation}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 8px 10px}
+header b{font-size:20px;letter-spacing:.02em}header b span{color:var(--matt);font-weight:400;font-size:14px;margin-left:6px}
+#zust{color:var(--matt);font-weight:500;display:flex;align-items:center;gap:7px}#zust::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rot)}#zust.gut::before{background:var(--gruen)}
+html:not(.da) body{visibility:hidden}.rechts{margin-left:auto;display:flex;gap:8px;align-items:center}.spr{position:relative}.spr button{display:flex;align-items:center;margin:0;color:var(--text);font-size:15px;font-weight:600}.sprk{gap:7px;height:44px;width:auto;padding:0 9px 0 11px;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008}.spr svg{width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px #0006;flex:none}.spr .pf{width:15px;height:15px;box-shadow:none}
+.sprm{position:absolute;right:0;top:50px;z-index:6;min-width:172px;padding:6px;border-radius:10px;background:#34373b;border:1px solid var(--linie);box-shadow:0 10px 30px #000b}.sprm button{width:100%;min-height:48px;gap:12px;padding:0 12px;border:0;border-radius:7px;background:none;text-align:left}.sprm button[aria-checked=true]{background:#3c566f}.sprm button[aria-checked=true]::after{content:'✓';margin-left:auto}#spr2{float:right}.karte .spr button{padding-block:0;margin:0;color:var(--text);font-weight:600}.karte .sprk{width:auto;background:#5a5e64}.karte .sprm button{background:none;width:100%}.karte .sprm button[aria-checked=true]{background:#3c566f}
+#tabl{background:none;border:1px solid var(--linie);border-radius:6px;padding:9px 12px;color:var(--matt)}
+#pult{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,2.1fr);background:var(--pult);border:2px solid var(--rand);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff1f;overflow:auto}
+#pult.aus{opacity:.38;pointer-events:none;filter:saturate(.3)}
+.zuege{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0}
+.ausg{display:flex;flex-direction:column;min-width:0;min-height:0;background:#1f2123}.ausg .zuege{flex:1;min-height:0}
+.zug{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 8px;border-right:1px solid var(--linie);min-width:0;min-height:0}
+.zug:nth-child(even){background:#ffffff08}
+.taste{width:64px;max-width:100%;height:40px;flex:none;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008;display:grid;place-items:center;padding:0;color:#dfe2e5}
+.taste svg{width:22px;height:22px}.taste:active{transform:translateY(1px)}
+.taste.mute.an{background:var(--rot);color:#fff;box-shadow:0 0 12px #ff4a3d99,inset 0 2px 0 #fff6}
+.taste.lc.an{background:var(--gruen);color:#04240c;box-shadow:0 0 12px #4fd66a88,inset 0 2px 0 #fff8}
+.taste.lc{width:100%;height:44px;font-size:12px;align-content:center;line-height:1.15}.taste.lc small{font-size:11px}.schmal .taste.lc{height:42px;font-size:11px}
+.fader{flex:1 0 170px;min-height:170px;width:100%;position:relative;touch-action:none;cursor:grab;outline-offset:-3px}
+.fader canvas{position:absolute;inset:0;width:100%;height:100%}
+.pg,.pk,.kappe{position:absolute;pointer-events:none}.pg{width:9px;border-radius:4.5px;background:linear-gradient(0deg,#1f9d4c 0,#2fd06c 66%,#e9d43a 78%,#ffb020 89%,#ff3b30 97%);clip-path:inset(100% 0 0 0)}.pk{width:9px;height:2px;background:#fff;opacity:0}.fader .kappe{pointer-events:none}
+.pw{position:absolute;top:0;z-index:2;transform:translateX(-50%);min-width:26px;height:15px;padding:0 4px;border:0;border-radius:4px;background:none;color:var(--matt);font:600 11px/15px -apple-system,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;text-align:center}.pw.nah{color:var(--gelb)}.pw.clip{background:#e5322a;color:#fff;font-weight:700;pointer-events:auto;cursor:pointer;box-shadow:0 0 8px #e5322a99}.pw.clip::after{content:'';position:absolute;inset:-8px -14px -10px}
+.wert{font-variant-numeric:tabular-nums;font-size:12px;color:var(--matt);height:15px;white-space:nowrap}
+.nr{font-size:17px;font-weight:700;position:sticky;bottom:0;z-index:1;width:100%;text-align:center;background:var(--pult);padding:3px 0;margin-bottom:-4px}.ausg .nr{background:#1f2123}
+.titel{background:#0f1011;color:var(--text);text-align:center;padding:6px;font-size:12px;letter-spacing:.06em}
+.rz{width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;white-space:nowrap}.schmal .rz .tt,.rz .tt{font-size:12px;letter-spacing:.02em;color:var(--f)}.rz .wert{font-size:12px;letter-spacing:-.03em}.rz small{font-size:11px;font-weight:500;color:#8d939b}.rz.anders .wert{color:var(--text)}
+.knopf{touch-action:none;cursor:ns-resize;border-radius:8px}.knopf canvas{display:block;width:50px;height:50px}
+.null{width:44px;height:40px;border-radius:7px;border:1px solid #0b0c0d;background:#43474c;color:var(--text);display:grid;place-items:center;padding:0;box-shadow:inset 0 1px 0 #ffffff2b}.null svg{width:20px;height:20px}.null:active{background:var(--blau);color:#03203a}
+.zu{opacity:.35;pointer-events:none}
+#leiste{display:contents}
+#klang{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008}#klang svg{width:20px;height:20px}.offen #klang svg{transform:rotate(180deg)}
+.klangfeld,.mini,.eqr{display:none}.eqda .eqr{display:flex}.offen .klangfeld{flex:1 1 auto;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 0;justify-items:center;align-items:start;align-content:space-between;padding-bottom:4px}.flach .klangfeld>.rz{display:grid;grid-template-columns:var(--kn) minmax(0,56px);grid-template-rows:1fr 1fr;column-gap:6px;row-gap:0;justify-content:center;justify-items:start}.flach .klangfeld .knopf{grid-area:1/1/3/2;position:relative}.flach .klangfeld .knopf::after{content:'';position:absolute;inset:0 max(-60px,calc(var(--kn) - var(--kb))) 0 0}.flach .klangfeld .tt{grid-area:1/2;align-self:end}.flach .klangfeld .wert{grid-area:2/2;align-self:start;font-size:14px;font-weight:600}.flach .klangfeld .kb{grid-area:3/1/4/3;height:28px;flex-direction:row;align-items:center;gap:6px}.flach .klangfeld .kb .balken{flex:1}.klangfeld>:is(.taste,.ck){grid-column:1/-1}
+.ck{width:100%;height:var(--kh,80px);padding:0;border:1px solid #42464c;border-radius:8px;background:#121315;overflow:hidden;display:block;position:relative}.ck canvas,.ew canvas{display:block;width:100%;height:100%}.ck:active{border-color:var(--blau)}
+.offen #kan :is(.fader,.mute,.recp,.zug>.wert){display:none}.offen #kan .mini{display:flex;align-items:center;gap:4px;width:100%;height:20px;flex:none}.mb{flex:1;height:8px;border-radius:4px;background:#08090a;overflow:hidden}.mb i{display:block;height:100%;background:linear-gradient(90deg,#1f9d4c 0,#2fd06c 66%,#e9d43a 78%,#ffb020 89%,#ff3b30 97%);clip-path:inset(0 100% 0 0)}
+.mt{min-width:24px;height:20px;border:0;border-radius:4px;background:none;color:var(--matt);font:600 11px/20px inherit;font-family:inherit;font-variant-numeric:tabular-nums;padding:0 2px;white-space:nowrap}.mt.clip{background:#e5322a;color:#fff}.offen #kan .stumm .nr{background:var(--rot);color:#fff}
+#kan .rz .knopf canvas{width:var(--kn);height:var(--kn)}.offen .nr.kan{color:inherit}.geaendert{text-decoration:underline;text-underline-offset:2px}
+.fein{display:flex;flex-direction:column;gap:8px;padding:8px 10px;min-width:0;min-height:0;border-right:1px solid var(--linie)}.eqk{display:flex;align-items:center;gap:8px;flex:none}.eqk h1{font-size:18px;margin:0}.eqk span{flex:1;min-width:0;font-size:12px;font-weight:500;color:var(--matt);padding-left:4px}.eqk .tk{min-height:44px;padding:4px 16px;font-size:13px;white-space:nowrap;flex:none}.eqk h1{white-space:nowrap}.hochk .eqk{flex-wrap:wrap}.hochk .eqk h1{flex:1 0 100%;overflow:hidden;text-overflow:ellipsis}.hochk .eqk span{order:9;flex:1 0 100%}.hochk .eqk .tk{flex:1 1 auto;padding:4px 8px}
+#eqg{flex:1 1 200px;min-height:170px;position:relative;touch-action:none;border-radius:8px;border:1px solid #42464c;background:#121315;overflow:hidden}#eqg canvas,.kbild canvas{position:absolute;inset:0;width:100%;height:100%}.fasst{cursor:grab}
+.eqc{display:grid;grid-template-columns:1fr 1fr 1.45fr 1fr;gap:8px;flex:none}.hochk .eqc{grid-template-columns:1fr 1fr}.eqn{grid-template-columns:repeat(3,minmax(0,1fr))}.hochk .eqn{grid-template-columns:1fr}.hochk .eqn .ec{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center}#eqm{display:flex;gap:8px;flex:none}#eqm[hidden]{display:none}#eqm .tk{flex:1;min-height:44px}.ec{background:#2f3236;border-radius:8px;border-top:3px solid var(--f);padding:5px 6px 6px;min-width:0}.ec h2{margin:0 0 3px;font-size:13px;letter-spacing:.04em;color:var(--f)}.ec h2 i{font-style:normal;font-weight:500;color:var(--matt);font-size:12px;margin-left:6px}.eqda .ec h2 i{display:none}.ec>div{display:flex;justify-content:space-around;align-items:center}.ec .knopf canvas{width:58px;height:58px}.ec .taste.lc{width:64px;height:48px;flex:none;font-size:13px}
+.ew{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;flex:none}.ew button{position:relative;border:2px solid #42464c;border-radius:8px;background:#121315;padding:0 0 3px;overflow:hidden;font-size:16px}.ew button>div{height:38px}.ew button.an{border-color:var(--blau);background:#17293a}.ew .stumm{color:#ff7a70}.ew .mb{height:5px;margin:2px 6px 0;border-radius:3px;display:block}.ew .clip b{background:#e5322a;color:#fff;border-radius:4px;padding:0 6px}.ew b{display:inline-block}
+.tk.wahl[aria-pressed=true]{background:#3c566f;color:#cfe8ff}.kbilder{flex:1 1 200px;min-height:170px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}.kbild{position:relative;border-radius:8px;border:1px solid #42464c;background:#121315;overflow:hidden}#kpg{touch-action:none}
+.kpc{display:grid;grid-template-columns:1.25fr 1.25fr 1.25fr .7fr;gap:8px;flex:none}.hochk .kpc{grid-template-columns:1fr 1fr}.kpc .ec{--f:var(--K)}.kpc .ec p{margin:5px 0 0;font-size:11px;line-height:1.3;font-weight:500;color:var(--matt)}.kpc .taste{width:92px;height:58px;font-size:16px}.kpc .taste.an{background:var(--K);color:#2a2000}.kpc .tk{min-width:120px}.kpc .rz[hidden]{display:none}
+#kph{margin:0;padding:8px 12px;border-radius:8px;background:#5a1f1b;color:#ffd9d5;font-weight:600;font-size:13px}#kph:empty{display:none}.fuss{margin:0;font-size:11px;font-weight:500;color:var(--matt)}
+.ew .rb{display:block;height:6px;margin:9px 8px 3px;border-radius:3px;background:#08090a;overflow:hidden;direction:rtl}.ew .rb i{display:block;height:100%;width:0;background:var(--gelb)}#kpw b{margin-top:7px;color:var(--matt)}#kpw .kan b{color:var(--gelb)}#kpw small{display:block;font-size:10px;font-weight:500;color:var(--matt)}
+@media(max-height:680px){.fuss,.kpc .ec p{display:none}.kbilder{min-height:120px}}
+.kb{width:100%;height:34px;margin-top:3px;padding:0 5px;position:relative;border:1px solid #0b0c0d;border-radius:7px;background:#474b50;box-shadow:inset 0 1px 0 #ffffff2b;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;font-size:10px;line-height:1;color:var(--text)}.kb:active{border-color:var(--blau)}.kb::after{content:'';position:absolute;inset:-5px -2px}.kb span::after{content:' ›';font-weight:700}
+.fort{display:none!important}#kpw b small{display:inline;font-size:11px}.tk.byp[aria-pressed=true]{background:#ff9f2e;color:#2a1600}.tk:disabled{opacity:.4}.bye .ck::after,.byk .kb span::before{content:'BYPASS';color:#ffb04f;font-size:10px;font-weight:700;letter-spacing:.05em}.bye .ck::after{position:absolute;left:0;right:0;bottom:4px;text-align:center}.byk .kb span{font-size:0}.byk .kb span::after{font-size:10px}#eqw .bye,#kpw .byk{border-style:dashed;border-color:#ff9f2e}.nr{line-height:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nr.nam{font-size:14px;line-height:21px}.nr small,.ew b small{font-size:11px;font-weight:600;color:var(--matt);margin-right:4px}.offen #kan .stumm .nr small{color:#ffe0dc}
+.ew b.nam{display:block;font-size:12px;line-height:19px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#warn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none;margin:0 0 8px;padding:6px 10px 6px 14px;border-radius:8px;background:#4a3a10;color:#ffe3a0;font-size:14px;font-weight:600}#warn[hidden]{display:none}#warn span{flex:1 1 240px}#warn.rot{background:#6a1f1a;color:#ffe0dc}#warn .tk{min-height:44px;padding:4px 16px}@media(max-height:680px){#warn{padding:2px 6px 2px 12px;margin-bottom:4px}#warn .tk{min-height:38px}#eqg{min-height:100px;flex-basis:100px}}
+.kz{display:grid;grid-template-columns:22px minmax(0,1fr) 118px;gap:8px;align-items:center}.kz b{text-align:center}.kz input{min-width:0;width:100%}.kz .tk[aria-pressed=true]{background:#6b5410;color:#ffe3a0}#tabs .merk::after{content:attr(data-n);margin-left:6px;padding:1px 7px;border-radius:9px;background:#ffc93c;color:#2a2000;font-size:12px}#tabs .merk.rot::after{background:#ff4a3d;color:#fff}
+#meld{position:absolute;left:39.5%;bottom:6px;transform:translateX(-50%);z-index:4;background:#f0f2f4;color:#17181a;border-radius:10px;padding:5px 6px 5px 14px;min-height:50px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px #000b;font-size:14px;max-width:min(96%,560px)}#meld.oben{bottom:auto;top:62px}#meld button{height:42px;border:0;border-radius:7px;background:#17181a;color:#fff;padding:0 14px}
+.mixe{display:flex;gap:6px}.mixe button{height:44px;min-width:78px;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008;padding:0 8px;font-size:12px}
+.mixe button.an{background:var(--blau);color:#03203a;box-shadow:0 0 12px #58b6ff88,inset 0 2px 0 #fff8}
+.hinw{font-size:12px;font-weight:500;color:var(--matt);flex:0 1 auto}.hinw:empty{display:none}
+.decke{position:fixed;inset:0;background:#0b0c0dd9;display:grid;place-items:center;padding:20px;z-index:5}
+.karte{background:#26282b;border:1px solid var(--linie);border-radius:12px;padding:24px;max-width:480px;max-height:100%;overflow:auto;width:100%;font-weight:500;font-size:16px;line-height:1.45}
+.karte h1{font-size:21px;margin:0 0 10px}.karte p{margin:0 0 14px}.karte .gross{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.karte input{font:700 28px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;width:100%;padding:12px;border-radius:8px;border:1px solid var(--linie);background:#141517;color:var(--text);text-align:center}
+.karte button{margin-top:14px;width:100%;padding:13px;border-radius:8px;border:0;background:var(--blau);color:#03203a;font-weight:700}
+.fehl{color:#ff8a80;min-height:23px}
+.reihe{flex:1;min-height:0;display:flex;gap:8px;position:relative}.reihe #pult{flex:1;min-width:0}
+.recp{width:64px;max-width:100%;height:32px;flex:none;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008;padding:0;font-size:10px;letter-spacing:.02em;color:#dfe2e5}
+.recp.s1{background:var(--gruen);color:#04240c}.recp.s2{background:var(--rot);color:#fff}.recp.leer{visibility:hidden}.alt .recp{display:none}
+.tabs{display:flex;gap:6px}.tabs button{height:44px;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008;padding:0 12px}.tabs button.an{background:var(--blau);color:#03203a}
+#lade{width:372px;flex:none;background:var(--pult);border:2px solid var(--rand);border-radius:12px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+#lade h2{font-size:13px;letter-spacing:.06em;color:var(--matt);margin:4px 0 -4px}#lade p{margin:0;font-weight:500;color:var(--matt);font-size:13px;line-height:1.4}
+#lade section{display:flex;flex-direction:column;gap:10px}#lade.aus{opacity:.38;pointer-events:none}
+.tk{min-height:46px;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008;padding:4px 6px;font-size:12px;overflow-wrap:anywhere}.tk:active{transform:translateY(1px)}
+.tk.an{background:var(--blau);color:#03203a}.tk.gruen{background:var(--gruen);color:#04240c}.tk.rot{background:var(--rot);color:#fff}.tk.blinkt{animation:bl 1s steps(2,jump-none) infinite}.tk:disabled{opacity:.4}
+@keyframes bl{0%{filter:none}100%{filter:brightness(.55)}}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lcd{width:100%;aspect-ratio:3/2;image-rendering:pixelated;border-radius:6px;background:#cfe3ea;display:block}
+.neu{display:flex;gap:6px}.neu input{flex:1;min-width:0;height:46px;font:500 16px/1 inherit;font-family:inherit;border-radius:7px;border:1px solid var(--linie);background:#141517;color:var(--text);padding:0 10px;-webkit-user-select:text;user-select:text}
+.sz{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px}.sz>.tk:first-child{min-height:54px;font-size:16px;text-align:left;padding:6px 12px}.sz .mehr{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ez{display:flex;align-items:center;gap:10px}.ez .kf{flex:1;min-width:0}.ez .kf b{display:block;font-size:13px}.ez .kf span{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700}.ez .knopf canvas{width:72px;height:72px}.ez .tk{width:46px;font-size:20px;padding:0}
+#mod .tk,#fnt .tk{font-size:11px;padding:4px 2px;overflow-wrap:normal}#fnt .tk.gz{font-size:22px;line-height:1}#szm{min-height:19px}#szm.schlecht{color:#ff8a80}
+@media(max-width:1180px){#lade{position:absolute;right:0;top:0;bottom:0;width:min(372px,100%);z-index:3;box-shadow:-12px 0 30px #000a}}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+@media(max-width:1000px){.zug{padding-inline:2px}.taste{width:58px}}
+@media(max-width:700px){#pult{grid-template-columns:max-content max-content}.zuege{grid-auto-columns:76px}.fein{width:calc(100vw - 24px)}}
+@media(max-height:720px){header{padding:0 8px 4px}.fader{flex-basis:110px;min-height:110px}.zug{gap:4px}.taste{height:36px}}
+.nr.kan{color:var(--gelb)}
+.qrs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}.qrs figure{margin:0;text-align:center}.qrs svg{display:block;width:min(220px,60vw);background:#fff;border-radius:8px}.qrs figcaption{font-size:14px;margin-top:6px;-webkit-user-select:text;user-select:text}
+.kreg{display:none}.kompda .kreg{display:flex}.klangfeld>.kreg.rz{display:none}.kompda .klangfeld>.kreg.rz{display:flex}.kompda.flach .klangfeld>.kreg.rz{display:grid;grid-template-rows:1fr 1fr auto}.kreg .balken{height:6px;border-radius:3px;background:#0e0f10;overflow:hidden;direction:rtl}.kreg .balken i{display:block;height:100%;width:0;background:var(--gelb)}
+@media(max-width:1100px){.flach .klangfeld>.rz{column-gap:4px}.flach .klangfeld .kreg .wert{font-size:12px;letter-spacing:-.04em}}@media(max-width:800px){#aus .nr{font-size:14px;letter-spacing:-.02em}}@media(max-width:1500px){header b span{display:none}}@media(max-width:1200px){header{gap:8px}#klang{padding:0 10px 0 8px}.tabs button{padding:0 10px}}
+#kpp .kpc .ec:first-child>div{justify-content:space-evenly}#kpp .kc .tt{display:none}#monb{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008}#monb svg{width:22px;height:22px}#monb.an{background:var(--blau);color:#03203a;box-shadow:0 0 12px #58b6ff88,inset 0 2px 0 #fff8}.hist{display:flex;gap:6px}.hist button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:7px;border:2px solid #0b0c0d;background:#5a5e64;box-shadow:inset 0 2px 0 #ffffff33,0 2px 3px #0008}.hist button:disabled{opacity:.35}.hist svg{width:23px;height:23px}.nav{position:relative}#navb{display:flex;align-items:center;gap:6px}#navb .pf{width:15px;height:15px;order:2}#navm{left:0;right:auto;min-width:200px}#navm button{display:flex;align-items:center;width:100%;height:auto;min-height:50px;padding:0 12px;border:0;border-radius:7px;background:none;box-shadow:none;text-align:left}#navm button[hidden]{display:none}#navm button.an{background:var(--blau)}#navm .merk::after{margin-left:auto}:is(#l-szenen,#l-gain,#l-kanaele,#l-mon)>:first-child{padding-right:50px;min-height:40px;display:flex;align-items:center}#ladz[hidden]{display:none}#ladz{position:absolute;right:8px;top:8px;z-index:3;width:44px;height:44px;padding:0;font-size:18px}.gn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.gk{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 4px;border-radius:8px;background:#2f3236;border:0;color:inherit}.gk b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.gk canvas{display:block;width:104px;height:104px;max-width:100%}.gk .knopf canvas{width:104px;height:104px}.gk .wert{font-size:15px;font-weight:700;color:var(--text);height:19px}.gk .tk{width:100%;min-height:44px;font-size:13px}.gk .tk[aria-pressed=true]{background:var(--K);color:#2a2000}.gk small{font-size:12px;font-weight:600;color:var(--matt)}.gk small.ja{color:var(--K)}
+button.gk{border:2px solid #42464c}button.gk[aria-pressed=true]{opacity:.45}button.gk[aria-pressed=true] b::before{content:'✓ '}
+@media(max-width:1400px){.mixe button{min-width:66px}header{gap:8px}.tabs button,#klang{padding-inline:10px}#tabl{padding-inline:9px}}</style></head><body>
+<header><b>L-8<span>Fernsteuerung</span></b><div id="zust" role="status">Verbinde …</div><nav id="leiste"><button id="klang" type="button" aria-controls="kan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span></span></button><div class="mixe" id="mixe" role="group" aria-label="Fader zeigen"></div><div class="hinw" id="hinw"></div></nav><div class="tabs" id="tabs" role="group" aria-label="Weitere Bereiche"></div><div class="rechts"><div class="hist"><button id="rueck" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="vor" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div><button id="tabl" hidden>Tablet verbinden</button><div class="spr" id="spr"></div></div></header>
+<div id="warn" role="alert" hidden><span></span><button class="tk" type="button">Einblenden</button><button class="tk" type="button">Ist Absicht</button></div>
+<div class="reihe"><main id="pult" class="aus"><section class="zuege" id="kan" aria-label="Kanäle"></section><section id="eqa" class="fein" aria-labelledby="eqt" hidden><div class="eqk"><h1 id="eqt"></h1><span id="eqh"></span></div><div id="eqg" role="img" aria-label="EQ-Kurve, dieselben Werte stehen an den Reglern darunter"><canvas id="eqs"></canvas><canvas id="eqc"></canvas></div><div id="eqm" role="group" aria-label="Regler wählen" hidden></div><div id="eqp"></div><div class="ew" id="eqw" role="group" aria-label="Kanal wählen"></div></section><section id="kpa" class="fein" aria-labelledby="kpt" hidden><div class="eqk"><h1 id="kpt"></h1><span id="kph2"></span></div><p id="kph" role="alert"></p><div class="kbilder"><div class="kbild" id="kpg" role="img" aria-label="Kennlinie des Kompressors"><canvas></canvas></div><div class="kbild" id="kpv" role="img" aria-label="Verlauf von Pegel und Absenkung"><canvas></canvas></div></div><div id="kpp"></div><p class="fuss">Der Kompressor sitzt hinter dem EQ und wirkt auf PA, Kopfhörer und Master-Aufnahme, nicht auf die Spuraufnahmen. Bei 96 kHz ist er nicht aktiv.</p><div class="ew" id="kpw" role="group" aria-label="Kanal wählen"></div></section>
+<section class="ausg" aria-label="Ausgänge"><div class="zuege" id="aus"></div></section></main>
+<aside id="lade" hidden aria-label="Weitere Bedienung">
+<section id="l-szenen"><div class="neu"><input id="szn" maxlength="40" placeholder="Name der neuen Szene" aria-label="Name der neuen Szene"><button class="tk" id="szneu" type="button">Merken</button></div><p id="szm" role="status"></p><div id="gnz" hidden><h2>JETZT AM PULT EINSTELLEN</h2><div class="gn" style="margin-top:12px"></div></div><div id="szl" style="display:grid;gap:8px"></div><button class="tk" id="szz" type="button" disabled>Zurück zum Stand vor dem Laden</button><h2>IM L-8 GESPEICHERT</h2><div class="g4" id="szp"></div></section>
+<section id="l-effekt"><div class="g4" id="eft"></div><div class="ez" id="ef0"></div><div class="ez" id="ef1"></div><p>EFX am Kanal bestimmt, wie viel Signal in den Effekt geht, der Fader EFX rechts, wie laut er zurückkommt.</p></section>
+<section id="l-gain"><p>Hier merkst du dir, wo die GAIN-Regler am Pult stehen sollen. Der L-8 kann sie nicht auslesen, du überträgst die Stellung von Hand. Die Striche sind dieselben wie am Pult.</p><div class="gn" id="gnl"></div><p>Ziehen stellt stufenlos ein, Doppeltipp dreht ganz nach links. Hi-Z und −26 dB verschieben nur die Skala, die Stellung bleibt. Alles wird in den Szenen auf dem Mac mitgespeichert.</p></section>
+<section id="l-mon"><h2>MONITOR OUT, SO STEHT ES AM PULT</h2><p id="mnf"></p><div class="gn" id="mnl"></div><p id="mnm">Das ist nur eine Anzeige, gedreht wird am Pult.</p></section>
+<section id="l-kanaele"><p>Namen und Ausblenden gelten für alle Geräte und werden in den Szenen auf dem Mac mitgespeichert. Ab Version 1.48 stehen sie auch in den Szenen des L-8, dort mit höchstens 15 Zeichen.</p><div id="knl" style="display:grid;gap:8px"></div><button class="tk" id="kna" type="button">Alle einblenden</button><p>Ausgeblendete Kanäle laufen im L-8 unverändert weiter. Kommt dort ein Signal an, erscheint oben eine Warnung.</p></section>
+<section id="l-display"><canvas id="lcd" width="96" height="64" role="img" aria-label="Display des L-8"></canvas><div class="g4" id="mod"></div><div class="g4" id="fnt"></div><div class="g3" id="men"></div><p id="lst"></p></section>
+</aside><div id="meld" role="status" hidden><span></span><button type="button">Rückgängig</button></div></div>
+<div class="decke" id="anm" hidden><form class="karte"><div class="spr" id="spr2"></div><h1>Zugangscode</h1><p>Der sechsstellige Code steht am Mac im Fenster der Fernsteuerung.</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Zugangscode"><p class="fehl" id="cf"></p><button>Verbinden</button></form></div>
+<div class="decke" id="info" hidden><div class="karte"><h1>Tablet verbinden</h1><p>Das Tablet muss im selben WLAN wie der Mac sein. Scanne den QR-Code mit der Kamera, die Seite öffnet sich und meldet sich selbst an.</p><div class="qrs" id="qrs"></div><p>Oder von Hand im Browser öffnen:</p><p class="gross" id="adr"></p><p>Zugangscode:</p><p class="gross" id="cz"></p><button id="iz">Schließen</button></div></div>
+<script>
+'use strict';
+// ================= Languages =================
+// The German text is the key, {0} {1} … are placeholders. New language: add an entry with name, flag, decimal mark and translated texts. A missing text appears in German.
+const SPRACHEN={en:{name:'English',flagge:'<svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="m0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/></svg>',komma:'.',texte:{
+ "Fernsteuerung":"Remote control",
+ "Verbinde …":"Connecting …",
+ "Fader zeigen":"Show faders for",
+ "Weitere Bereiche":"More sections",
+ "Tablet verbinden":"Connect tablet",
+ "Einblenden":"Show",
+ "Ist Absicht":"That’s intended",
+ "Kanäle":"Channels",
+ "EQ-Kurve, dieselben Werte stehen an den Reglern darunter":"EQ curve, the controls below show the same values",
+ "Kanal wählen":"Select channel",
+ "Kennlinie des Kompressors":"Compressor curve",
+ "Verlauf von Pegel und Absenkung":"Level and gain reduction over time",
+ "Der Kompressor sitzt hinter dem EQ und wirkt auf PA, Kopfhörer und Master-Aufnahme, nicht auf die Spuraufnahmen. Bei 96 kHz ist er nicht aktiv.":"The compressor sits after the EQ and affects PA, headphones and the master recording, not the track recordings. It is inactive at 96 kHz.",
+ "Ausgänge":"Outputs",
+ "Weitere Bedienung":"More controls",
+ "Name der neuen Szene":"Name of the new scene",
+ "Merken":"Save",
+ "Zurück zum Stand vor dem Laden":"Back to the state before loading",
+ "IM L-8 GESPEICHERT":"STORED IN THE L-8",
+ "EFX am Kanal bestimmt, wie viel Signal in den Effekt geht, der Fader EFX rechts, wie laut er zurückkommt.":"EFX on a channel sets how much signal goes into the effect, the EFX fader on the right sets how loud it comes back.",
+ "Namen und Ausblenden gelten für alle Geräte und werden in den Szenen auf dem Mac mitgespeichert.":"Names and hidden channels apply to all devices and are saved with the scenes on the Mac.",
+ "Alle einblenden":"Show all",
+ "Ausgeblendete Kanäle laufen im L-8 unverändert weiter. Kommt dort ein Signal an, erscheint oben eine Warnung.":"Hidden channels keep running in the L-8 unchanged. If one receives a signal, a warning appears at the top.",
+ "Display des L-8":"L-8 display",
+ "Rückgängig":"Undo",
+ "Zugangscode":"Access code",
+ "Der sechsstellige Code steht am Mac im Fenster der Fernsteuerung.":"You find the six-digit code on the Mac in the remote control’s Terminal window.",
+ "Verbinden":"Connect",
+ "Das Tablet muss im selben WLAN wie der Mac sein. Scanne den QR-Code mit der Kamera, die Seite öffnet sich und meldet sich selbst an.":"The tablet must be on the same Wi-Fi as the Mac. Scan the QR code with the camera, the page opens and signs in by itself.",
+ "Oder von Hand im Browser öffnen:":"Or open it in the browser yourself:",
+ "Zugangscode:":"Access code:",
+ "Schließen":"Close",
+ "Übersteuert, antippen zum Löschen":"Clipped, tap to clear",
+ "still":"silent",
+ "Pegel {0} dB":"Level {0} dB",
+ "Eingang übersteuert, antippen zum Löschen":"Input clipped, tap to clear",
+ "Der Eingang war übersteuert: GAIN am Pult zurückdrehen":"The input clipped: turn down GAIN on the mixer",
+ "Hier war Vollaussteuerung erreicht":"Full scale was reached here",
+ "AN":"ON",
+ "AUS":"OFF",
+ "Kanal {0}":"Channel {0}",
+ "Doppeltipp: zurücksetzen":"Double-tap to reset",
+ "{0} zurückgesetzt":"{0} reset",
+ "{0} stumm":"{0} mute",
+ "Std.":"Std.",
+ "Kompressor":"Compressor",
+ "aus":"off",
+ "manuell":"manual",
+ "Kanal {0} Kompressor öffnen":"Open compressor of channel {0}",
+ "Details":"Details",
+ "Kanal {0} EQ öffnen":"Open EQ of channel {0}",
+ "Effekt":"Effect",
+ "Panorama":"Pan",
+ "Mitte":"Center",
+ "Frequenz":"Frequency",
+ "Low-Cut-Frequenz":"Low Cut frequency",
+ "Spektrum":"Spectrum",
+ "EQ auf Standard":"Reset EQ",
+ "Fertig":"Done",
+ "Kein Ton vom L-8: am Pult MIXER, AUDIO I/F, PC/Mac wählen":"No audio from the L-8: choose MIXER, AUDIO I/F, PC/Mac on the mixer",
+ "Der Mac darf nicht mithören: Systemeinstellungen, Datenschutz & Sicherheit, Mikrofon, Terminal einschalten, dann die Fernsteuerung neu starten":"The Mac may not listen: turn on Terminal in System Settings, Privacy & Security, Microphone, then restart the remote control",
+ "Am Mac bitte den Zugriff auf das Mikrofon erlauben":"Please allow microphone access on the Mac",
+ "Bei 96 kHz gibt es kein Spektrum":"No spectrum at 96 kHz",
+ "Auf keinem Kanal kommt Ton an":"No channel is receiving audio",
+ "Das Spektrum-Programm fehlt am Mac":"The spectrum program is missing on the Mac",
+ "Für das Spektrum die Fernsteuerung am Mac neu starten":"Restart the remote control on the Mac to get the spectrum",
+ "Kein Spektrum":"No spectrum",
+ "zu hören (Bypass)":"what you hear (bypass)",
+ "hinter dem EQ":"after the EQ",
+ "Effekt-Return":"Effect return",
+ "Die letzte Taste kam nicht an.":"The last button press did not arrive.",
+ "Zurück":"Back",
+ "Vor":"Forward",
+ "Aufnahme":"Record",
+ "◀ Drehen":"◀ Turn",
+ "Drehen ▶":"Turn ▶",
+ "Drücken":"Press",
+ "Schwelle":"Threshold",
+ "Verhältnis":"Ratio",
+ "Aufholen":"Makeup",
+ "Aus kostet keine Rechenleistung.":"Off costs no processing power.",
+ "KENNLINIE":"CURVE",
+ "Ab der Schwelle wird leiser gemacht, je höher das Verhältnis, desto stärker.":"Turns down everything above the threshold. A higher ratio does it more strongly.",
+ "TEMPO":"TIMING",
+ "Attack: wie schnell er zugreift. Release: wie schnell er wieder loslässt.":"Attack: how fast it reacts. Release: how fast it lets go again.",
+ "LAUTER":"MAKEUP",
+ "Hebt den ganzen Kanal danach wieder an.":"Raises the whole channel again afterwards.",
+ "Auf Standard":"Reset",
+ "gelb: Absenkung, grau: Pegel":"yellow: gain reduction, grey: level",
+ "Kompressor an":"Compressor on",
+ "Der EQ dieses Kanals ist am Pult gesperrt.":"The EQ of this channel is locked on the mixer.",
+ "Punkte ziehen, Doppeltipp setzt zurück":"Drag the points, double-tap to reset",
+ "Noch keine Szene gemerkt. Stell den Mixer ein, gib einen Namen ein und tippe auf Merken.":"No scenes saved yet. Set up the mixer, enter a name and tap Save.",
+ "Mit aktuellem Stand überschreiben":"Overwrite with current state",
+ "Umbenennen":"Rename",
+ "Neuer Name":"New name",
+ "Umbenannt.":"Renamed.",
+ "Nach oben":"Move up",
+ "Löschen":"Delete",
+ "Stand gemerkt.":"State saved.",
+ "Der vorherige Stand ist wieder da.":"The previous state is back.",
+ "Keine Antwort vom Mac.":"No reply from the Mac.",
+ "Das hat nicht geklappt.":"That did not work.",
+ "Mindestens ein Kanal bleibt sichtbar.":"At least one channel stays visible.",
+ "Das ließ sich nicht speichern.":"That could not be saved.",
+ "Ausgeblendet":"Hidden",
+ "Sichtbar":"Visible",
+ "Umschalten hat nicht geklappt. Bitte noch einmal tippen.":"Switching did not work. Please tap again.",
+ "Bypass: Du hörst den Kanal ohne Kompressor. Die Werte bleiben gemerkt.":"Bypass: you hear the channel without the compressor. Its values are kept.",
+ "Punkt seitlich ziehen: Schwelle. Doppeltipp setzt zurück.":"Drag the point sideways: threshold. Double-tap to reset.",
+ "Bypass: Du hörst den Kanal ohne EQ und Low Cut. Die Werte bleiben gemerkt.":"Bypass: you hear the channel without EQ and Low Cut. The values are kept.",
+ "Zurück zu den Fadern":"Back to faders",
+ "Klang zeigen":"Show sound",
+ "Doppeltipp auf einen Regler setzt ihn zurück.":"Double-tap a control to reset it.",
+ "Der Code hat sechs Ziffern.":"The code has six digits.",
+ "Der Code stimmt nicht.":"The code is wrong.",
+ "Zu viele falsche Codes. Bitte eine Minute warten.":"Too many wrong codes. Please wait a minute.",
+ "Keine Verbindung zum Mac. Neuer Versuch …":"No connection to the Mac. Retrying …",
+ "Verbunden":"Connected",
+ "Der L-8 hat alle Kompressoren abgeschaltet, weil die Tonberechnung fast zu lange gedauert hat. Bitte weniger Kompressoren einschalten.":"The L-8 turned off all compressors because the audio processing almost took too long. Please use fewer compressors.",
+ "Blasse EQs sind am Pult gesperrt.":"Dimmed EQs are locked on the mixer.",
+ "Kompressoren wegen hoher Rechenlast abgeschaltet, bitte weniger einschalten.":"Compressors were turned off because of high load, please use fewer.",
+ "Eingang":"Input",
+ "Wiedergabe":"Playback",
+ "Spur":"Track",
+ "Effektregler {0} kleiner":"Effect control {0} down",
+ "Effektregler {0} größer":"Effect control {0} up",
+ "Szene {0} aus dem L-8 geladen.":"Scene {0} loaded from the L-8.",
+ "Rechenlast gesamt {0} %, Ton {1} %, Ton-Spitze {2} %.":"Processor load {0}% total, {1}% audio, {2}% audio peak.",
+ "Rechenlast gesamt {0} %.":"Processor load {0}% total.",
+ "KANAL {0}":"CHANNEL {0}",
+ "Kompressor Kanal {0}":"Compressor channel {0}",
+ "Kompressor Kanal {0} Attack und Release":"Compressor channel {0} attack and release",
+ "an":"on",
+ "S":"T",
+ "Absenkung {0} dB":"Reduction {0} dB",
+ "letzte {0} s":"last {0} s",
+ "Die Tonberechnung ist mit {0} % in der Spitze hoch ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren ab.":"Audio processing load is high, peaking at {0}%. From about 88% the L-8 turns off all compressors.",
+ "Tonberechnung zu {0} % ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren ab.":"Audio load at {0}%. From about 88% the L-8 turns off all compressors.",
+ "Bypass an:":"Bypass on:",
+ "Fader stellen {0} ein.":"Faders control {0}.",
+ "Szenen":"Scenes",
+ "1 Wert weicht ab.":"1 value differs.",
+ "{0} Werte weichen ab.":"{0} values differ.",
+ "„{0}“ wird geladen …":"Loading “{0}” …",
+ "„{0}“ ist geladen.":"“{0}” is loaded.",
+ "„{0}“ mit dem aktuellen Stand überschreiben?":"Overwrite “{0}” with the current state?",
+ "„{0}“ ist überschrieben.":"“{0}” was overwritten.",
+ "„{0}“ löschen?":"Delete “{0}”?",
+ "„{0}“ ist gelöscht.":"“{0}” was deleted.",
+ "{0} bearbeiten":"Edit {0}",
+ "Szene {0}":"Scene {0}",
+ "Name für Kanal {0}":"Name for channel {0}",
+ "Kanal {0} einblenden":"Show channel {0}",
+ "Kanal {0} ausblenden":"Hide channel {0}",
+ "{0} aus":"{0} hidden",
+ "und":"and",
+ "Die Kanäle {0} sind ausgeblendet und übersteuern.":"Channels {0} are hidden and clipping.",
+ "Die Kanäle {0} sind ausgeblendet und bekommen Signal.":"Channels {0} are hidden and receiving a signal.",
+ "Kanal {0} ist ausgeblendet und übersteuert.":"Channel {0} is hidden and clipping.",
+ "Kanal {0} ist ausgeblendet und bekommt Signal.":"Channel {0} is hidden and receiving a signal.",
+ "oder":"or",
+ "QR-Code zum Verbinden":"QR code to connect",
+ "Verbinde mit dem L-8 …":"Connecting to the L-8 …",
+ "Der L-8 führt gerade keine Befehle aus.":"The L-8 is not executing commands right now.",
+ "L-8 nicht gefunden. Ist er eingeschaltet und per USB am Mac?":"L-8 not found. Is it switched on and connected to the Mac by USB?",
+ "Der L-8 antwortet nicht. Läuft eine passende Testversion darauf?":"The L-8 does not answer. Is the right firmware running on it?",
+ "Hilfsprogramm beendet":"The helper program stopped",
+ "Es wird gerade schon eine Szene geladen.":"A scene is already being loaded.",
+ "In dieser Szene ist SOUND PAD als Eingang gewählt. Das kann erst Testversion 4 laden.":"This scene uses SOUND PAD as an input. That needs at least test version 4.",
+ "Der L-8 hat die Szene nicht übernommen.":"The L-8 did not accept the scene.",
+ "Diese Szene gibt es nicht mehr.":"This scene no longer exists.",
+ "Mehr als 500 Szenen passen nicht in die Liste.":"The list cannot hold more than 500 scenes.",
+ "Es gibt noch keinen vorherigen Stand.":"There is no previous state yet.",
+ "Bitte einen Namen eingeben.":"Please enter a name.",
+ "Unbekannter Befehl.":"Unknown command.",
+ "Dafür braucht der L-8 mindestens Testversion 3.":"This needs at least test version 3 on the L-8.",
+ "Der L-8 ist nicht verbunden.":"The L-8 is not connected.",
+ "Das hat nicht geklappt. Bitte noch einmal versuchen.":"That did not work. Please try again.",
+ "COMP stellt alle Werte zusammen ein. Zeigt er „manuell“, sind einzelne nachgestellt. Weiterdrehen setzt wieder den Standard.":"COMP sets all values at once. “Manual” means some were fine-tuned. Turning COMP again restores the standard values.",
+ "Hier merkst du dir, wo die GAIN-Regler am Pult stehen sollen. Der L-8 kann sie nicht auslesen, du überträgst die Stellung von Hand. Die Striche sind dieselben wie am Pult.":"Note here where the GAIN knobs on the mixer should be. The L-8 cannot read them, so you copy the position by hand. The marks match those on the mixer.",
+ "Ziehen stellt stufenlos ein, Doppeltipp dreht ganz nach links. Hi-Z und −26 dB verschieben nur die Skala, die Stellung bleibt. Alles wird in den Szenen auf dem Mac mitgespeichert.":"Drag to set any position, double-tap to turn fully left. Hi-Z and −26 dB only shift the scale, the position stays. Everything is saved with the scenes on the Mac.",
+ "JETZT AM PULT EINSTELLEN":"NOW SET ON THE MIXER",
+ "ganz links":"fully left",
+ "ganz rechts":"fully right",
+ "{0}:{1} Uhr":"{0}:{1}",
+ "{0} Uhr":"{0} o’clock",
+ "Sollwert für GAIN, Kanal {0}":"GAIN target, channel {0}",
+ "Ab der Schwelle wird leiser gemacht, je höher das Verhältnis, desto stärker. Knee macht den Übergang weich.":"Above the threshold the signal is turned down, more with a higher ratio. Knee softens the transition.",
+ "MONITOR OUT, SO STEHT ES AM PULT":"MONITOR OUT, AS SET ON THE MIXER",
+ "{0} von 10":"{0} of 10",
+ "Namen und Ausblenden gelten für alle Geräte und werden in den Szenen auf dem Mac mitgespeichert. Ab Version 1.48 stehen sie auch in den Szenen des L-8, dort mit höchstens 15 Zeichen.":"Names and hiding apply to all devices and are saved with the scenes on the Mac. From version 1.48 on they are also stored in the L-8’s own scenes, with up to 15 characters.",
+ "Kompressoren und freie EQ-Punkte wegen hoher Rechenlast abgeschaltet, bitte weniger einschalten.":"Compressors and free EQ points were switched off because of high load, please use fewer.",
+ "Tonberechnung zu {0} % ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren und freien EQ-Punkte ab.":"Audio processing at {0} %. At about 88 % the L-8 switches off all compressors and free EQ points.",
+ "Der L-8 meldet die Stellung gerade nicht.":"The L-8 is not reporting the positions right now.",
+ "Diese Anzeige braucht Version 1.48 auf dem L-8.":"This display needs version 1.48 on the L-8.",
+ "PUNKT {0}":"POINT {0}",
+ "Punkt {0}":"Point {0}",
+ "Anhebung":"gain",
+ "Grund-EQ":"Basic EQ",
+ "Freie Punkte":"Free points",
+ "Regler wählen":"Choose controls",
+ "hart":"hard",
+ "Kopfhörer":"Headphones",
+ "Menü":"Menu",
+ "Das ist nur eine Anzeige, gedreht wird am Pult.":"Display only, turn the knobs on the mixer.",
+ "Wiederhergestellt":"Redone",
+ "Wiederherstellen":"Redo",
+ "Inzwischen woanders geändert, bleibt so.":"Changed elsewhere since, left as it is.",
+ "{0} inzwischen geänderte Werte bleiben.":"{0} values changed since are left alone.",
+ "und {0} weitere":"and {0} more",
+ "Dieser Schritt ist nicht mehr gespeichert.":"This step is no longer stored.",
+ "Vorheriger Stand":"Previous state",
+ "Szene {0} aus dem L-8":"Scene {0} from the L-8",
+ "Szene „{0}“":"Scene “{0}”",
+ "Erst den Regler loslassen.":"Let go of the control first.",
+ "Der L-8 hat den Wert nicht übernommen: {0}":"The L-8 did not take the value: {0}",
+ "Nicht geändert, weil der Regler inzwischen am Pult oder auf einem anderen Gerät bewegt wurde.":"Not changed, because the control was moved on the mixer or on another device since."
+}},de:{name:'Deutsch',flagge:'<svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#000" d="M0 0h60v14H0z"/><path fill="#d00" d="M0 13.3h60v14H0z"/><path fill="#ffce00" d="M0 26.7h60V40H0z"/></svg>',komma:',',texte:{}}};
+let sprache='en';try{const x=localStorage.getItem('l8sprache');if(x&&Object.hasOwn(SPRACHEN,x)) sprache=x;}catch{}
+const KOMMA=SPRACHEN[sprache].komma,TEXTE=SPRACHEN[sprache].texte,T=(t,...w)=>(Object.hasOwn(TEXTE,t)?TEXTE[t]:t).replace(/\{(\d)\}/g,(_,i)=>w[i]),dez=t=>t.replace('.',KOMMA);
+document.documentElement.lang=sprache;{const l=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);for(let n;(n=l.nextNode());){if(n.nodeType===3){const t=n.data.trim();if(t&&n.parentNode.tagName!=='SCRIPT') n.data=T(t);}else for(const a of ['aria-label','placeholder']) if(n.hasAttribute(a)) n.setAttribute(a,T(n.getAttribute(a)));}}document.documentElement.classList.add('da');
+const $=i=>document.getElementById(i),mach=(t,k,e)=>{const x=document.createElement(t);if(k) x.className=k;e?.append(x);return x;};
+// dB tables as used by the firmware
+const FDB=[null,null,null,null,-80,-70,-65,-60,-55,-52,-49,-46,-43,-40];for(let i=1;i<=20;i++) FDB.push(-40+i);for(let i=1;i<=21;i++) FDB.push(-20+i*10/21);for(let i=1;i<=60;i++) FDB.push(-10+i*.25);for(let i=1;i<=9;i++) FDB.push(5+i*5/9);while(FDB.length<128) FDB.push(10);
+const SDB=[null];for(let i=0;i<=9;i++) SDB.push(-60+i*10/3);for(let i=1;i<=35;i++) SDB.push(-30+i*30/35);for(let i=1;i<=15;i++) SDB.push(i*10/15);
+const dB=x=>x==null?'−∞':(x>0.04?'+':x<-0.04?'−':'')+Math.abs(x).toFixed(1).replace('.',KOMMA);
+const MIXE=['MASTER','MIX A','MIX B','MIX C'],PLATZ=[0,1,2,3,4,5,6,8];
+const STUMM='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9H3z"/><path d="M4 21 21 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+// Flag with a drop-down list, in the header and next to the access code. The choice is stored per device; the page then reloads and opens the same view.
+function sprachwahl(o){const b=mach('button','sprk',o),m=mach('div','sprm',o),zu=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');};b.type='button';b.innerHTML=SPRACHEN[sprache].flagge+'<svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';b.setAttribute('aria-label','Language / Sprache: '+SPRACHEN[sprache].name);b.title='Language / Sprache';b.setAttribute('aria-haspopup','menu');m.setAttribute('role','menu');zu();
+  for(const [k,v] of Object.entries(SPRACHEN)){const x=mach('button','',m);x.type='button';x.lang=k;x.innerHTML=v.flagge;x.append(v.name);x.setAttribute('role','menuitemradio');x.setAttribute('aria-checked',k===sprache);x.onclick=()=>{zu();if(k===sprache) return;try{localStorage.setItem('l8sprache',k);sessionStorage.setItem('l8ansicht',JSON.stringify([ek,kk,lade,mix]));}catch{}location.reload();};}
+  b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);if(!m.hidden) m.querySelector('[aria-checked=true]').focus();};document.addEventListener('pointerdown',e=>{if(!o.contains(e.target)) zu();},true);
+  o.addEventListener('keydown',e=>{if(m.hidden) return;const l=[...m.children],i=l.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();zu();b.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus();}});}
+sprachwahl($('spr'));sprachwahl($('spr2'));let wieder=null;try{wieder=JSON.parse(sessionStorage.getItem('l8ansicht'));sessionStorage.removeItem('l8ansicht');}catch{}
+let S=null,mix=0,code='';const alle=[];try{code=localStorage.getItem('l8code')||'';}catch{}
+// From the QR code: the access code is behind # and therefore never leaves the browser as part of the address. It is then removed from the address bar.
+function ausAdresse(){const c=/^#(\d{6})$/.exec(location.hash);if(!c) return false;code=c[1];history.replaceState(null,'',location.pathname);return true;}
+ausAdresse();window.addEventListener('hashchange',()=>{if(ausAdresse()) location.reload();else return;});
+const kopf=()=>({'X-L8-Code':code});
+// ---- History: the last 100 changes made on this device. One step lasts from touching a control to letting it go.
+// Step: {a:{key:[before,after]},t:title} or {sz:id on the server,t}. Only values that nobody else has changed since are taken back.
+const VMAX=100;let vl=[],vn=0,griffNr=1,zugNr=null,tastT=0,tastZ=null;const bekannt=new Map();
+try{const j=JSON.parse(sessionStorage.getItem('l8verlauf'));if(Array.isArray(j?.l)&&j.n>=0&&j.n<=j.l.length){vl=j.l;vn=j.n;}}catch{}
+document.addEventListener('pointerdown',()=>{griffNr++;},true);document.addEventListener('keydown',e=>{if(e.target!==tastZ||e.timeStamp-tastT>1000||!/^(Arrow|Page)/.test(e.key)) griffNr++;tastZ=e.target;tastT=e.timeStamp;},true);
+function ausStand(k){if(!S) return;const [o,p,z]=k.split(','),i=+p,q=+z,K=S.k[i],a=an();let w;switch(o){
+  case'0':w=i===10?S.efx.mute:i===11?S.master.mute:K?.mute;break;case'1':w=K?.f[q];break;case'2':w=S.master.f;break;case'3':w=S.efx.f[q];break;case'4':w=K?.efx;break;case'5':w=K?.pan;break;case'6':w=K?.[['high','mid','low'][q]];break;case'7':w=K?.lc;break;
+  case'11':w=S.typ;break;case'12':w=S.typ===q?S.regler?.[i]:undefined;break;case'16':w=S.komp?.[i][q];break;case'18':w=S.eqf?.[i][q];break;case'19':w=S.q?.[i][q>>2][q&3];break;case'21':w=S.kn?.[i];break;
+  case'e':w=byE(i);break;case'k':w=byK(i);break;case'n':return a.n[i];case'v':w=a.v[i];break;case'gs':w=a.gs?.[i][0];break;case'p':w=a.gs?.[i][1];}return w==null?undefined:Number(w);}
+const wertVon=k=>{const b=bekannt.get(k);return b&&performance.now()-b[1]<1200?b[0]:ausStand(k);};
+// Command for [key, new value, old value]. Buttons such as REC, PLAY or the menu buttons cannot be undone and are missing here.
+function paare(b){let l=[];if(Array.isArray(b)){const [o,p,z,w]=b;if(o===17) l=w?[[1,w],[2,3],...(S.fassung<6?[[4,1]]:[[4,6],[5,relStufe(w)]]),[3,w],[0,1]].map(([j,v])=>['16,'+p+','+j,v]):[['16,'+p+',0',0]];
+    else if(o===12) l=[['12,'+p+','+S.typ,z<<7|w]];else if(o===11) l=[['11,0,0',w]];else if(o<8||o===16||o===18||o===19||o===21) l=[[o+','+p+','+z,w]];}
+  else if(b.alle) l=an().v.map((_,i)=>['v,'+i,0]);else if(b.art) l=[[b.art+','+b.i,b.an]];else for(const f of ['n','v','gs','p']) if(b[f]!==undefined) l.push([f+','+b.i,f==='n'?b.n.replace(/\s+/g,' ').trim().slice(0,14):b[f]]);
+  return l.map(([k,w])=>[k,w,wertVon(k)]);}
+const wirkt=s=>!!s.sz||Object.values(s.a).some(([v,n])=>v!==n);
+function neuerSchritt(s){while(vn&&!wirkt(vl[vn-1])) vn--;vl.length=vn;vl.push(s);if(vl.length>VMAX) vl.splice(0,vl.length-VMAX);vn=vl.length;}
+function notiere(l,nr=zugNr??griffNr){if(!S) return;const t=performance.now();l=l.filter(x=>x[2]!==undefined);if(!l.length) return;let s=vl.slice(Math.max(0,vn-4),vn).find(x=>x.g===nr);
+  if(!s){if(l.every(x=>x[1]===x[2])) return;neuerSchritt(s={g:nr,a:{}});}else if(vn<vl.length) vl.length=vn;for(const [k,w,v] of l){if(s.a[k]) s.a[k][1]=w;else s.a[k]=[v,w];bekannt.set(k,[w,t]);}zeigVerlauf();clearTimeout(s.u);Object.defineProperty(s,'u',{value:setTimeout(()=>setzNach(s,1),1000),writable:true,configurable:true,enumerable:false});}
+// Side 1: value after the step, 0: value before. Only if nobody has moved the same control in between.
+function setzNach(s,seite){if(!S||!s.a) return;for(const k in s.a){const b=bekannt.get(k),x=ausStand(k);if(x===undefined||!b||b[0]!==s.a[k][seite]||performance.now()-b[1]<900||s.a[k][0]===s.a[k][1]) continue;if(typeof x==='number'&&typeof b[0]==='number'&&x!==b[0]&&Math.abs(x-b[0])<=2&&!SCHALT.test(k)){s.a[k][seite]=x;b[0]=x;}}}
+const SCHALT=/^(0,|7,|11,|16,\d,0$|19,\d,[048]$|e,|k,|n,|v,|p,)/;
+let vUhr=0;function zeigVerlauf(){$('rueck').disabled=!S||!vl.slice(0,vn).some(wirkt);$('vor').disabled=!S||!vl.slice(vn).some(wirkt);clearTimeout(vUhr);vUhr=setTimeout(()=>{try{sessionStorage.setItem('l8verlauf',JSON.stringify({n:vn,l:vl.map(({g,...s})=>s)}));}catch{}},300);}
+// What a key means, for the message: [name, value as text]
+function worte(k){const [o,p,z]=k.split(','),i=+p,q=+z,c=PLATZ.indexOf(i),nk=c<0?'':kanal(c),ns=kanal(Math.min(7,i)),AN=w=>w?T('an'):T('aus'),db=w=>{const t=dB(FDB[w]);return /\d/.test(t)?t+' dB':t;};switch(o){
+  case'0':return[i===10?T('Effekt-Return')+' Mute':i===11?'Master Mute':nk+' Mute',AN];case'1':return[nk+' Fader'+(q?' '+MIXE[q]:''),db];case'2':return['Master Fader',db];case'3':return[T('Effekt-Return')+' Fader'+(q?' '+MIXE[q]:''),db];
+  case'4':return[nk+' '+T('Effekt'),w=>w?dB(SDB[w])+' dB':T('aus')];case'5':return[nk+' '+T('Panorama'),w=>w===48?T('Mitte'):(w<48?'L ':'R ')+Math.round(Math.abs(w-48)/48*100)];case'6':return[nk+' '+['High','Mid','Low'][q],w=>eq(w)+' dB'];case'7':return[nk+' Low Cut',AN];
+  case'11':return[T('Effekt'),w=>TYP[w]||''];case'12':return[T('Effekt')+' '+(PAR[q]?.[i]||''),String];
+  case'16':return[ns+' '+T('Kompressor')+(q?' '+['',T('Schwelle'),T('Verhältnis'),T('Aufholen'),'Attack','Release'][q]:''),[AN,w=>(w?'−':'')+w+' dB',w=>VERH[w],w=>'+'+(w/2).toFixed(1).replace('.',KOMMA)+' dB',w=>S.fassung<6?TEMPO[w]:msT(ATT[w]),w=>msT(REL[w])][q]];
+  case'18':return[ns+' '+EQF[q].n+(q<4?' '+T('Frequenz'):''),w=>eqText(q,w)];case'19':return[ns+' '+T('Punkt {0}',(q>>2)+1)+['',' '+T('Frequenz'),' '+T('Anhebung'),' Q'][q&3],[AN,hz,w=>eq(w)+' dB',w=>eqText(4,w)][q&3]];case'21':return[ns+' Knee',w=>w?w+' dB':T('hart')];
+  case'e':return[ns+' EQ Bypass',AN];case'k':return[ns+' '+T('Kompressor')+' Bypass',AN];case'n':return[T('Kanal {0}',i+1)+' Name',w=>w||'–'];case'v':return[ns,w=>w?T('Ausgeblendet'):T('Sichtbar')];case'gs':return[T('Kanal {0}',i+1)+' GAIN',uhr];case'p':return[T('Kanal {0}',i+1)+' '+schub(i),AN];}return['',String];}
+function beschreibe(l){if(l.length===1){const [n,f]=worte(l[0][0]);return n+': '+f(l[0][1])+' → '+f(l[0][2]);}const k=l.map(x=>x[0].split(','));
+  if(k.every(x=>x[0]==='16'&&x[1]===k[0][1])) return kanal(+k[0][1])+' '+T('Kompressor');return worte(l[0][0])[0]+' '+T('und {0} weitere',l.length-1);}
+const rang=(k,w)=>/^(16,\d,0|19,\d,[048]|v,\d)$/.test(k)?(w?1:-1):0; // switch off first, switch on last
+async function schick(k,w){const [o,p,z]=k.split(',').map(x=>isNaN(x)?x:+x),i=p,[u,b]=o==='e'||o==='k'?['/bypass',{art:o,i,an:w}]:typeof o==='string'?['/ansicht',{i,[o]:w}]:['/stell',o===12?[12,p,w>>7,w&127]:[o,p,z,w]];
+  const r=await fetch(u,{method:'POST',headers:kopf(),body:JSON.stringify(b),signal:AbortSignal.timeout(6000)});if(!r.ok) throw 0;bekannt.set(k,[w,performance.now()]);const s=SENDER[[o,p,z]]||SENDER[[o,p]];if(s) s.bis=0;}
+// Move the control on the page right away instead of waiting for the reply
+function zeigeSofort(k,w){const q=k.split(',');for(const e of alle){const b=e.befehl(0);if(!Array.isArray(b)){if(q[0]==='gs'&&b.i===+q[1]){e.w=w;e.male();}continue;}if(b[0]===12||b[0]===17||b.slice(0,3).join()!==k) continue;
+    let n=null;for(let x=0;x<=e.max;x++) if(e.befehl(x)[3]===w){n=x;break;}if(n!==null){e.w=n;e.male();e.sender(b).bis=Date.now()+300;}}
+  for(const x of schalter) if(x.befehl(0).slice(0,3).join()===k){x.x=w;x.zeig();}kurven();}
+const bericht=o=>{fetch('/protokoll',{method:'POST',headers:kopf(),body:JSON.stringify(o)}).catch(()=>{});};
+// Wait up to 1.2 seconds until the L-8 reports the values. Returns those that did not arrive.
+const nah=(k,x,w)=>x===w||typeof x==='number'&&typeof w==='number'&&!SCHALT.test(k)&&Math.abs(x-w)<=2;
+async function angekommen(l){let r=l;for(let n=0;n<24&&r.length;n++){r=r.filter(([k,,zu])=>!nah(k,ausStand(k),zu));if(r.length) await schlaf(50);}return r;}
+let vKette=Promise.resolve();
+function gehe(d){vKette=vKette.then(async()=>{if(!S) return;if(alle.some(r=>r.zieht)||griff||kgriff){melde(T('Erst den Regler loslassen.'),null,3000);bericht({d,halt:alle.filter(r=>r.zieht).map(r=>r.befehl(0)+''),griff:!!griff,kgriff:!!kgriff});return;}for(let n=0;n<60&&Object.values(SENDER).concat(gkn.map(x=>x.k.gs)).some(s=>s.lauf);n++) await schlaf(25);
+  let s;do{s=vl[d<0?vn-1:vn];if(!s) return zeigVerlauf();vn+=d;}while(!wirkt(s));const wort=d<0?T('Rückgängig'):T('Wiederhergestellt'),fremd=T('Nicht geändert, weil der Regler inzwischen am Pult oder auf einem anderen Gerät bewegt wurde.');
+  try{if(s.sz){while(szlauf) await schlaf(50);szlauf=true;let a;try{melde(wort+': '+s.t+' …',null,20000);const r=await fetch('/szene',{method:'POST',headers:kopf(),body:JSON.stringify({tu:'schritt',id:s.sz,zu:d<0?0:1}),signal:AbortSignal.timeout(15000)});a=await r.json();if(!r.ok){vl.splice(vl.indexOf(s),1);if(d>0) vn--;melde(T(a.grund||'Das hat nicht geklappt.'),null,6000);return;}}finally{szlauf=false;}
+      bekannt.clear();szl=a.liste;$('szz').disabled=!a.zurueck;setTimeout(()=>gainListe(a.gs),50);melde(wort+': '+s.t+(a.fremd?'. '+T('{0} inzwischen geänderte Werte bleiben.',a.fremd):''),null,5000);return;}
+    const l=Object.entries(s.a).filter(([,[v,n]])=>v!==n).map(([k,[v,n]])=>d<0?[k,n,v]:[k,v,n]),los=l.filter(([k,von])=>nah(k,wertVon(k),von)).sort((a,b)=>rang(a[0],a[2])-rang(b[0],b[2])),rest=l.filter(([k,von,zu])=>{const w=wertVon(k);return !nah(k,w,von)&&w!==zu;}).length;bericht({d,l:l.map(x=>[...x,wertVon(x[0]),ausStand(x[0])]),los:los.length});
+    if(!los.length){melde((s.t||(l.length>1?beschreibe(l):worte(l[0][0])[0]))+': '+fremd,null,8000);return;}
+    melde(wort+': '+(l.length>1&&s.t||beschreibe(l))+(rest?'. '+T('{0} inzwischen geänderte Werte bleiben.',rest):''),null,5000);
+    for(const [k,,zu] of los) zeigeSofort(k,zu);for(const [k,,zu] of los) await schick(k,zu);
+    let offen=await angekommen(los);const erst=offen.map(x=>[x[0],x[2],ausStand(x[0])]);if(offen.length){for(const [k,,zu] of offen) await schick(k,zu);offen=await angekommen(offen);}
+    for(const [k] of los){const x=ausStand(k),b=bekannt.get(k);if(x!==undefined&&b&&nah(k,x,b[0])){b[0]=x;s.a[k][d<0?0:1]=x;}else bekannt.delete(k);}
+    bericht({d,fertig:los.map(x=>[x[0],x[2],ausStand(x[0])]),erst,offen:offen.length});zeig();
+    if(offen.length) melde(T('Der L-8 hat den Wert nicht übernommen: {0}',beschreibe(offen)),null,6000);}
+  catch{melde(T('Das hat nicht geklappt. Bitte noch einmal versuchen.'),null,5000);}finally{zeigVerlauf();}});return vKette;}
+$('rueck').onclick=()=>gehe(-1);$('vor').onclick=()=>gehe(1);for(const [id,t] of [['rueck',T('Rückgängig')],['vor',T('Wiederherstellen')]]){$(id).title=t;$(id).setAttribute('aria-label',t);}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&e.target.tagName!=='INPUT'){e.preventDefault();gehe(e.shiftKey?1:-1);}});
+// At most one request on the way per control, after that only the latest value
+class Sender{constructor(f){this.f=f;this.neu=null;this.lauf=false;this.bis=0;}
+  get frei(){return !this.lauf&&Date.now()>this.bis;}
+  async gib(w){notiere(paare(w));this.neu=w;this.bis=Date.now()+350;if(this.lauf) return;this.lauf=true;
+    try{while(this.neu!==null){const b=this.neu;this.neu=null;const r=await fetch(this.f||'/stell',{method:'POST',headers:kopf(),body:JSON.stringify(b),signal:AbortSignal.timeout(3000)});if(!r.ok) throw 0;await new Promise(r=>setTimeout(r,25));}}
+    catch{this.neu=null;this.bis=0;this.lauf=false;zeig();return;}this.lauf=false;this.bis=Date.now()+350;setTimeout(zeig,360);}}
+// Faders and knobs: relative to the finger, a tap never jumps
+const SENDER={},SCHWELLE=6; // Equal values in the overview and in the EQ view share one sender
+class Regler{constructor(el,max,weg,befehl,lies,name,text,mitte){Object.assign(this,{el,max,weg,befehl,lies,text,mitte,w:0,zieht:false,schl:''});this.cv=mach('canvas','',el);this.senders={};
+    el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',max);this.name=name;
+    let y=0,s=0,id=null,t0=0,letzt=-1e4,zog=false;this.grund=mitte;this.dt=false;
+    el.addEventListener('pointerdown',e=>{if(!S||id!==null) return;id=e.pointerId;try{el.setPointerCapture(id);}catch{}y=e.clientY;s=this.w;t0=e.timeStamp;zog=!this.dt;this.zieht=true;this.gr=griffNr;e.preventDefault();el.focus({preventScroll:true});});
+    el.addEventListener('pointermove',e=>{if(e.pointerId!==id) return;if(!zog){if(Math.abs(y-e.clientY)<SCHWELLE) return;zog=true;y=e.clientY;return;}const n=Math.round(s+(y-e.clientY)/this.weg()*this.max);const g=Math.max(0,Math.min(this.max,n));if(n!==g){y=e.clientY;s=g;}if(g!==this.w) this.stell(g);});
+    // Double-tap: two short taps without dragging
+    el.addEventListener('pointerup',e=>{if(e.pointerId!==id||!this.dt) return;if(zog||e.timeStamp-t0>300) letzt=-1e4;else if(t0-letzt<350){letzt=-1e4;zuruecksetzen([this]);}else letzt=e.timeStamp;});
+    const los=e=>{if(e.pointerId!==id) return;id=null;this.zieht=false;};for(const t of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(t,los);
+    el.addEventListener('keydown',e=>{if(this.dt&&S&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();zuruecksetzen([this]);return;}const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:8,PageDown:-8}[e.key];if(d&&S){e.preventDefault();this.stell(Math.max(0,Math.min(this.max,this.w+d*(this.schritt||1))));}});
+    alle.push(this);}
+  sender(b){const k=b.slice(0,b[0]===12?2:3);return this.senders[k]??=SENDER[k]??=new Sender();}
+  stell(w){this.w=w;const b=this.befehl(w);zugNr=this.zieht?this.gr:null;this.sender(b).gib(b);zugNr=null;this.male();if(this.paar){this.paar.w=w;this.paar.male();}this.folgt?.(w);kurven();}
+  neu(){if(!this.zieht&&this.sender(this.befehl(0)).frei) this.w=this.lies();this.el.setAttribute('aria-label',typeof this.name==='function'?this.name():this.name);this.el.setAttribute('aria-valuenow',this.w);const t=this.text(this.w);this.el.setAttribute('aria-valuetext',t);this.male();if(this.tx&&this.tx.textContent!==t) this.tx.textContent=t;}
+  male(){const c=this.cv,b=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1,k=[this.w,b,h,r].join();if(!b||k===this.schl) return;this.schl=k;c.width=b*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);this.bild(g,b,h);if(this.tx) this.tx.textContent=this.text(this.w);this.kasten?.classList.toggle('anders',this.w!==this.mitte);}}
+const STILL=-99,KH=46,RAND=KH/2+6;
+const KAPPE={grau:['#d9dcdf','#989ca2','#70747a','#a0a4aa','#62666c'],blau:['#8fbcff','#3f82f0','#2a62c4','#4a8cf6','#1f4fa6'],rot:['#ff9a94','#e2433c','#ad2822','#ea4d46','#8f1f1a']};
+// The nine LEDs on the mixer light up from these dBFS values. At each of them the bar is as high as the LED chain.
+const LEDS=[-60,-48,-36,-30,-24,-18,-12,-6,-3,-.25],ledH=x=>{if(x<=-60) return 0;for(let i=1;i<10;i++) if(x<LEDS[i]) return(i-1+(x-LEDS[i-1])/(LEDS[i]-LEDS[i-1]))/9;return 1;};
+class Fader extends Regler{constructor(e,...a){super(e,127,()=>e.clientHeight-2*RAND,...a);this.pg=mach('div','pg',e);this.pk=mach('div','pk',e);this.kv=mach('canvas','kappe',e);const p=this.pw=mach('button','pw',e);p.type='button';p.tabIndex=-1;
+    p.addEventListener('pointerdown',x=>{x.stopPropagation();x.preventDefault();});p.onclick=()=>{this.cl='';this.zeigPegel(STILL,false,false);};this.cl='';this.v=this.sp=STILL;this.st=0;this.pt=0;}
+  // Level in dB, fast up, slow down; the peak stays for 1.5 s, the clip mark until it is tapped
+  zeigPegel(v,ein,ca){const t=performance.now(),d=Math.min(300,t-this.pt);this.pt=t;this.v=Math.max(v,this.v-d*.12,STILL);if(v>=this.sp||t-this.st>1500){this.sp=v;this.st=t;}
+    if(ein) this.cl='CLIP IN';else if(v>=-.25&&!this.cl) this.cl='CLIP';
+    const k=Math.round(ledH(this.v)*200)/2,s=Math.round(ledH(this.sp)*200)/2,x=this.cl||(this.sp<=-60?'':(ca?'≈':'')+(this.sp<-.5?'−':'')+Math.abs(Math.round(this.sp)));
+    if(k!==this.k1){this.k1=k;this.pg.style.clipPath='inset('+(100-k)+'% 0 0 0)';if(this.mi) for(const m of this.mi) m.style.clipPath='inset(0 '+(100-k)+'% 0 0)';}if(s!==this.k2){this.k2=s;this.pk.style.opacity=s?'.9':'0';this.pk.style.transform='translateY('+(-s/100*(this.ph||0))+'px)';}
+    if(x!==this.k3){this.k3=x;this.pw.textContent=x;this.wn?.classList.toggle('clip',!!this.cl);if(this.mt){this.mt.textContent=x||'–';this.mt.classList.toggle('clip',!!this.cl);this.mt.setAttribute('aria-label',this.cl?T('Übersteuert, antippen zum Löschen'):T('Pegel {0} dB',x||T('still')));}this.pw.classList.toggle('clip',!!this.cl);this.pw.setAttribute('aria-label',this.cl?this.cl==='CLIP'?T('Übersteuert, antippen zum Löschen'):T('Eingang übersteuert, antippen zum Löschen'):T('Pegel {0} dB',x||T('still')));this.pw.title=this.cl==='CLIP IN'?T('Der Eingang war übersteuert: GAIN am Pult zurückdrehen'):this.cl?T('Hier war Vollaussteuerung erreicht'):'';}this.pw.classList.toggle('nah',!this.cl&&this.sp>=-3);}
+  bild(g,b,h){const y=w=>h-RAND-(w/127)*(h-2*RAND),x=Math.round(b*.56);g.textAlign='right';g.textBaseline='middle';g.font='600 10px -apple-system,Helvetica,Arial,sans-serif';
+    for(const [w,t] of (h<230?[[123,'+10'],[94,'0'],[54,'−10'],[13,'−40']]:[[123,'+10'],[114,'+5'],[94,'0'],[74,'−5'],[54,'−10'],[33,'−20'],[13,'−40'],[0,'−∞']])){g.fillStyle=w===94?'#fff':'#a7acb3';g.fillRect(x-13,y(w)-(w===94?1:.5),26,w===94?2:1);if(b>46) g.fillText(t,x-21,y(w));}
+    g.fillStyle='#08090a';g.beginPath();g.roundRect(x-4.5,RAND-10,9,h-2*RAND+20,4.5);g.fill();
+    this.ph=h-2*RAND+20;this.k2=-1;for(const q of [this.pg,this.pk]) q.style.left=x-4.5+'px';this.pg.style.top=RAND-10+'px';this.pg.style.height=this.ph+'px';this.pk.style.top=RAND-12+this.ph+'px';this.pw.style.left=x+'px';
+    const c=this.kv,q=devicePixelRatio||1;c.width=b*q;c.height=h*q;g=c.getContext('2d');g.scale(q,q);
+    const kb=Math.min(36,b-14),ky=y(this.w)-KH/2,kx=x-kb/2,v=g.createLinearGradient(0,ky,0,ky+KH);(this.kappe||KAPPE.grau).forEach((f,i)=>v.addColorStop([0,.42,.5,.58,1][i],f));
+    g.shadowColor='#000a';g.shadowBlur=7;g.shadowOffsetY=4;g.fillStyle=v;g.beginPath();g.roundRect(kx,ky,kb,KH,4);g.fill();g.shadowColor='transparent';
+    g.fillStyle='#0003';for(const o of [7,12,17,KH-18,KH-13,KH-8]) g.fillRect(kx+3,ky+o,kb-6,1.5);g.fillStyle='#0006';g.fillRect(kx,ky+KH/2-2.25,kb,4.5);g.fillStyle='#fff';g.fillRect(kx,ky+KH/2-1.25,kb,2.5);}}
+class Knopf extends Regler{constructor(e,...a){super(e,a.shift(),()=>190,...a);this.dt=this.grund!=null;}
+  bild(g,b,h){const c=b/2,r=b*.31,W=w=>Math.PI*(.75+1.5*w/this.max),a=W(this.w),m=this.mitte;g.lineCap='round';g.lineWidth=b*.055;
+    g.strokeStyle='#0e0f10';g.beginPath();g.arc(c,c,b*.43,W(0),W(this.max));g.stroke();const v=m==null?W(0):W(m);
+    const an=m==null||this.w!==m;if(this.w!==(m??0)){g.strokeStyle=this.farbe||'#58b6ff';g.beginPath();g.arc(c,c,b*.43,Math.min(v,a),Math.max(v,a));g.stroke();}
+    const f=g.createRadialGradient(c-r*.3,c-r*.4,r*.1,c,c,r*1.1);f.addColorStop(0,an?'#767c83':'#54595f');f.addColorStop(1,an?'#3a3e43':'#2b2e31');g.shadowColor='#000b';g.shadowBlur=6;g.shadowOffsetY=3;g.fillStyle=f;g.beginPath();g.arc(c,c,r,0,7);g.fill();g.shadowColor='transparent';
+    if(this.farbe){g.globalAlpha=an?1:.62;g.fillStyle=this.farbe;g.beginPath();g.arc(c,c,r*.56,0,7);g.fill();g.globalAlpha=1;g.strokeStyle='#0007';g.lineWidth=1;g.stroke();}
+    const s=this.farbe?.3:.45,L=()=>{g.beginPath();g.moveTo(c+Math.cos(a)*r*s,c+Math.sin(a)*r*s);g.lineTo(c+Math.cos(a)*r*.92,c+Math.sin(a)*r*.92);g.stroke();};
+    if(this.farbe){g.strokeStyle='#15171a';g.lineWidth=Math.max(5,b*.1);L();}g.strokeStyle=an||this.farbe?'#fff':'#a7acb3';g.lineWidth=Math.max(2.5,b*.05);L();}}
+const schalter=[];
+function schalte(el,name,befehl,lies){const s={el,lies,befehl,x:0};const sender=b=>SENDER[b.slice(0,3)]??=new Sender();el.type='button';
+  el.onclick=()=>{if(!S) return;s.x=1-s.x;const b=befehl(s.x);sender(b).gib(b);s.zeig();if(s.paar){s.paar.x=s.x;s.paar.zeig();}kurven();};s.zeig=()=>{el.classList.toggle('an',!!s.x);if(s.wort) el.textContent=s.x?T('AN'):T('AUS');el.setAttribute('aria-pressed',!!s.x);el.setAttribute('aria-label',typeof name==='function'?name():name);};
+  s.neu=()=>{if(sender(befehl(0)).frei) s.x=lies()?1:0;s.zeig();};schalter.push(s);return s;}
+const sperren=[];
+const NULLT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v5h5"/><path d="M5.5 9A8 8 0 1 1 4 14"/></svg>';
+// A knob in a channel: name above, value below. Double-tap sets the default.
+const FARBE={H:'#5ec8f2',M:'#b9a0ff',L:'#ff9f5a',C:'#8fd97a',K:'#ffd04a',E:'#5f9bff',P:'#ff5454',1:'#ffe066',2:'#ff8ad1',3:'#7ee0c0'};
+function dreh(z,i,t,lang,max,bef,les,text,grund,f,unter){const e=mach('div','rz',z);e.style.setProperty('--f',FARBE[f]);if(t) mach('span','tt',e).textContent=t;
+  const k=new Knopf(mach('div','knopf',e),max,bef,les,T('Kanal {0}',i+1)+' '+lang,text,grund);k.farbe=FARBE[f];k.kasten=e;k.tx=mach('span','wert',e);if(unter) mach('small','',e).textContent=unter;k.lang=T('Kanal {0}',i+1)+' '+lang;k.el.title=T('Doppeltipp: zurücksetzen');return k;}
+// Reset with a way back
+let meldUhr=0,rueck=null;
+function melde(t,f,ms){clearTimeout(meldUhr);rueck=f;$('meld').hidden=!t;if(!t) return;$('meld').querySelector('span').textContent=t;$('meld').querySelector('button').hidden=!f;meldUhr=setTimeout(()=>melde(''),ms||7000);}
+$('meld').querySelector('button').onclick=()=>{const f=rueck;melde('');if(S) f?.();};
+function zuruecksetzen(l,name){if(!S) return;try{localStorage.setItem('l8doppel','1');}catch{}l=l.filter(r=>r.w!==r.grund);if(!l.length) return;const alt=l.map(r=>r.merke?r.merke():(w=>()=>r.stell(w))(r.w));
+  const zv=vl[vn-1],zn=l.length;l.forEach(r=>r.stell(r.grund));const st=vl[vn-1];if(st&&st!==zv&&zn>1&&name) st.t=name;melde(T('{0} zurückgesetzt',name||l[0].lang),()=>st&&st!==zv&&vl[vn-1]===st?gehe(-1):alt.forEach(f=>f()));}
+const eq=w=>(w>30?'+':w<30?'−':'')+(Math.abs(w-30)/2).toFixed(1).replace('.',KOMMA);
+const spuren=[],pegelF=[]; // channels 1-8, EFX, master
+function fuss(z,nr,name,stumm,fad,sp){const q=mach('button','recp'+(sp==null?' leer':''),z);q.type='button';q.textContent='REC/PLAY';if(sp!=null){q.onclick=()=>drueck([9,19+sp,5,0]);spuren.push([q,sp,name]);}
+  const m=mach('button','taste mute',z);m.innerHTML=STUMM;schalte(m,T('{0} stumm',name),...stumm);
+  const f=mach('div','fader',z),r=new Fader(f,fad[0],fad[1],()=>name+' Fader'+(fad[2]?' '+MIXE[mix]:''),w=>dB(FDB[w])+' dB');r.kappe={EFX:KAPPE.blau,MASTER:KAPPE.rot}[nr];r.tx=mach('div','wert',z);mach('div','nr',z).textContent=nr;pegelF.push(r);if(sp!=null&&sp<8){const q=mach('div','mini',z);z.insertBefore(q,z.querySelector('.nr'));const b=mach('div','mb',q);r.mi=[mach('i','',b)];r.mt=mach('button','mt',q);r.mt.type='button';r.mt.onclick=r.pw.onclick;}}
+// One-knob compressor: step 0 is off. If the values match no step it says "manual" until the knob is moved.
+const relStufe=n=>n<9?7:n<17?5:4,handwerk=k=>!!k[0]&&!(k[1]>0&&k[1]<25&&k[2]===3&&k[3]===k[1]&&(S.fassung<6?k[4]===1:k[4]===6&&k[5]===relStufe(k[1])));
+const kbalken=[];
+// Q: a high value is narrow, a low one wide; the default follows the gain, like on the mixer.
+// Adjustable frequencies from version 1.47 on, in the order of command 18. Step 0 is the default and sits at position g of the knob.
+const EQF=[{n:'Low Cut',u:13,o:60,g:24,t:'75 Hz',f:'C'},{n:'Low',u:13,o:61,g:29,t:'100 Hz',f:'L'},{n:'Mid',u:29,o:109,g:85,t:dez('2.5 kHz'),f:'M'},{n:'High',u:81,o:117,g:109,t:'10 kHz',f:'H'},{n:'Mid Q',u:0,o:69,g:0,t:T('Std.'),f:'M'}];
+const hz=c=>{const f=20*2**((c-1)/12);return f<1000?Math.round(f<100?f:f/5)*(f<100?1:5)+' Hz':(f/1000).toFixed(f<9950?1:0).replace('.',KOMMA)+' kHz';};
+const eqText=(q,c)=>!c?EQF[q].t:q===4?(.2*2**((c-1)/12)).toFixed(c<48?2:1).replace('.',KOMMA):hz(c);
+// ---- EQ curve: corner frequencies and Q per gain (0.5 dB steps from -15 to +15), measured to behave like the L-8
+const ELOW=[439,435,436,435,438,439,438,436,433,429,424,418,411,404,397,387,378,368,357,345,333,321,309,296,284,271,258,246,233,220,208,208,208,207,205,203,201,198,195,191,187,183,179,174,169,163,158,152,146,140,134,128,122,116,110,104,98,92,87,82,78];
+const EHIGH=[1780,1801,1821,1842,1863,1885,1906,1928,1950,1972,1995,2018,2041,2064,2088,2112,2136,2160,2185,2210,2235,2261,2287,2313,2124,1875,1589,1262,1070,944,1000,1000,1200,1500,2000,2500,3000,3461,3624,3796,3975,4163,4360,4566,4782,5008,5245,5492,5752,6024,6309,6607,6919,7246,7589,7947,8323,8716,9129,9560,10012];
+const QMID=[.19,.19,.2,.2,.21,.21,.22,.23,.25,.26,.28,.29,.31,.33,.35,.37,.4,.42,.45,.47,.5,.53,.56,.59,.62,.65,.68,.71,.74,.77,.81]; // by amount of gain
+const om=f=>Math.tan(Math.PI*Math.min(f,23500)/48000),stufeHz=c=>20*2**((c-1)/12);
+// l, m, h: position 0-60; fl, fm, fh, fc in Hz; q: 0 = default; c: low cut on. Result: level in dB at f
+function eqDb({l,m,h,fl,fm,fh,fc,q,c,p:frei},f){const w=om(f);let s=0;const g=x=>10**((x-30)/40),d=(a,b)=>10*Math.log10(a/b);
+  if(l!==30){const p=om(ELOW[l]*fl/100);s+=d(w*w+(p*g(l))**2,w*w+p*p);}if(h!==30){const p=om(EHIGH[h]*fh/1e4);s+=d((w*g(h))**2+p*p,w*w+p*p);}
+  if(m!==30){const p=om(fm),z=(p*p-w*w)**2,b=(w*p/(q||QMID[Math.abs(m-30)]))**2;s+=m>30?d(z+b*g(m)**2,z+b):d(z+b,z+b/g(m)**2);}
+  if(c){const p=om(fc);s+=d(w**4,(p*p-w*w)**2+2*(w*p)**2);}
+  for(const [x,F,Q] of frei||[]) if(x!==30){const p=om(F),z=(p*p-w*w)**2,b=(w*p/Q)**2;s+=x>30?d(z+b*g(x)**2,z+b):d(z+b,z+b/g(x)**2);}return s;}
+const lcFeld=[],eqP=[],ueb=[],bilderK=[]; // EQ cards per channel, knobs of the overview, all curve pictures
+const kompR=[];
+function kompRegler(z,i,unter){const K=()=>S?.komp?.[i]||[0,20,3,0,1,0,0];let r=null;
+  r=dreh(z,i,'COMP',T('Kompressor'),24,w=>[17,i,0,w],()=>K()[0]?Math.max(1,Math.min(24,K()[1])):0,w=>!w?T('aus'):r&&!r.zieht&&r.sender([17,i,0,0]).frei&&handwerk(K())?T('manuell'):String(w),0,'K',unter);
+  // The one knob does not know values set by hand: give them back one by one when undoing
+  r.merke=()=>{const w=r.w,k=K().slice(0,S.fassung<6?5:6);return handwerk(k)?()=>{for(const j of [1,2,3,4,5,0]) if(j<k.length) drueck([16,i,j,k[j]]);}:()=>r.stell(w);};
+  r.folgt=w=>kompFolgt(i,w);return r;}
+function kompKnopf(z,i){const r=kompR[i]=kompRegler(z,i);
+  const e=r.kasten;e.classList.add('kreg');const b=mach('button','kb',e);b.type='button';b.setAttribute('aria-label',T('Kanal {0} Kompressor öffnen',i+1));kbalken.push([mach('i','',mach('div','balken',b)),i]);mach('span','',b).textContent=T('Details');b.onclick=()=>{if(S) kpAuf(i);};}
+const kurvenbild=(e,i,h)=>{const c=mach('canvas','',e);c.setAttribute('aria-hidden','true');bilderK.push({c,i,h,schl:''});};
+PLATZ.forEach((p,i)=>{const g=mach('div','zug',$('kan')),z=mach('div','klangfeld',g),K=()=>S.k[p],nm=T('Kanal {0}',i+1);
+  const ck=mach('button','ck',z);ck.type='button';ck.setAttribute('aria-label',T('Kanal {0} EQ öffnen',i+1));kurvenbild(ck,i,true);ck.onclick=()=>{if(S) eqAuf(i);};
+  const gain=(z,t,unter)=>['high','mid','low'].map((f,b)=>dreh(z(b),i,t?f.toUpperCase():'',['High','Mid','Low'][b],60,w=>[6,p,b,w],()=>K()[f],eq,30,'HML'[b],unter));
+  const lcTaste=(z,t)=>{const x=mach('button','taste lc',z);return[x,schalte(x,nm+' Low Cut',w=>[7,p,0,w],()=>K().lc)];};
+  const [h,m]=gain(b=>z,true),l=alle[alle.length-1];kompKnopf(z,i);
+  dreh(z,i,'PAN',T('Panorama'),96,w=>[5,p,0,w],()=>K().pan,w=>w===48?T('Mitte'):(w<48?'L ':'R ')+Math.round(Math.abs(w-48)/48*100),48,'P');
+  dreh(z,i,'EFX',T('Effekt'),60,w=>[4,p,0,w],()=>K().efx,w=>w?dB(SDB[w]):T('aus'),0,'E');
+  const [t,ts]=lcTaste(z);t.textContent='LOW CUT';lcFeld.push(mach('small','',t));
+  // EQ view: four cards per channel in the order of the curve
+  const pn=mach('div','eqc',$('eqp'));pn.hidden=true;const kt=[['LOW CUT','75 Hz','C'],['LOW','100 Hz','L'],['MID',dez('2.5 kHz'),'M'],['HIGH','10 kHz','H']].map(([n,f,c])=>{const k=mach('div','ec',pn);k.style.setProperty('--f',FARBE[c]);const o=mach('h2','',k);o.textContent=n;mach('i','',o).textContent=f;return mach('div','',k);});
+  const [lt,ls]=lcTaste(kt[0]),gg=gain(b=>kt[3-b],false,'dB');
+  const fr=EQF.map((q,j)=>{const ein=w=>w+q.u===q.g?0:w+q.u,x=dreh(kt[j<4?j:2],i,'',q.n+(j<4?' '+T('Frequenz'):''),q.o-q.u,w=>[18,i,j,ein(w)],()=>(S?.eqf?.[i][j]||q.g)-q.u,w=>eqText(j,ein(w)),q.g-q.u,q.f,j<4?T('Frequenz'):'Q');x.kasten.classList.add('eqr');return x;});
+  [h,m,l].forEach((a,b)=>{a.paar=gg[b];gg[b].paar=a;});ts.paar=ls;ls.paar=ts;ls.wort=true;
+  const wa=mach('button','',$('eqw'));wa.type='button';wa.setAttribute('aria-label',nm);kurvenbild(mach('div','',wa),i);mach('b','',wa).textContent=i+1;const mb=mach('span','mb',wa);wa.onclick=()=>eqAuf(i);
+  ueb.push([h,m,l]);eqP.push({pn,lt,ls,wa,h:gg[0],m:gg[1],l:gg[2],f:fr});sperren.push([p,[h,m,l,...gg].map(x=>x.kasten).concat(t,lt)]);
+  fuss(g,i+1,nm,[w=>[0,p,0,w],()=>K().mute],[w=>[1,p,mix,w],()=>K().f[mix],true],i);const q=pegelF[i];q.mi.push(mach('i','',mb));q.wn=wa;});
+// Free EQ points from version 1.48 on: three bells per channel [on, frequency 1-120, gain, Q 1-80]. An untouched point starts at its own frequency so that they do not all lie on top of each other.
+const PSTART=[40,68,96],PSTD=[0,69,30,29];
+const pkte=PLATZ.map((_,i)=>{const pn=mach('div','eqc eqn',$('eqp'));pn.hidden=true;eqP[i].pq=pn;return[0,1,2].map(j=>{const W=n=>S?.q?.[i][j][n]??PSTD[n],k=mach('div','ec',pn);k.style.setProperty('--f',FARBE[j+1]);mach('h2','',k).textContent=T('PUNKT {0}',j+1);const z=mach('div','',k),nm=T('Punkt {0}',j+1),t=mach('button','taste lc',z);
+  const s=schalte(t,T('Kanal {0}',i+1)+' '+nm,w=>[19,i,4*j,w],()=>W(0));s.wort=true;
+  const D=(n,max,u,text,g,un)=>dreh(z,i,'',nm+' '+n,max,w=>[19,i,4*j+u,w+(u===2?0:1)],()=>W(u)-(u===2?0:1),text,g,j+1,un);
+  const e={s,g:D(T('Anhebung'),60,2,eq,30,'dB'),f:D(T('Frequenz'),119,1,w=>hz(w+1),PSTART[j],T('Frequenz')),q:D('Q',79,3,w=>eqText(4,w+1),28,'Q')};
+  const alt=t.onclick;t.onclick=()=>{if(S&&!s.x&&[1,2,3].every(n=>W(n)===PSTD[n])) e.f.stell(PSTART[j]);alt();};return e;});});
+// Values of a channel for the curve, taken straight from the controls so that it follows the finger
+const eqW=i=>{const {h,m,l,f,ls}=eqP[i],F=j=>stufeHz(f[j].w+EQF[j].u),q=f[4].w;return{l:l.w,m:m.w,h:h.w,fc:F(0),fl:f[1].w===f[1].grund?100:F(1),fm:f[2].w===f[2].grund?2500:F(2),fh:f[3].w===f[3].grund?1e4:F(3),q:q?.2*2**((q-1)/12):0,c:ls.x,p:pkte[i].filter(e=>e.s.x).map(e=>[e.g.w,stufeHz(e.f.w+1),.2*2**(e.q.w/12)])};};
+let freiAn=false,ek=null,kk=null,kurvenLauf=0,griff=null;
+function kurven(){if(!kurvenLauf) kurvenLauf=requestAnimationFrame(()=>{kurvenLauf=0;for(const k of bilderK) malKurve(k);malGross();malKenn();});}
+const flaeche=c=>{const b=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(!b||!h) return null;return[b,h,r];};
+const stift=(c,b,h,r)=>{c.width=b*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);return g;};
+const fx=(f,b)=>Math.log(f/20)/Math.log(1000)*b;
+function linie(g,w,b,h,sp,dick){const y=d=>h/2-d/sp*h/2,n=Math.min(240,Math.ceil(b/3)),pfad=()=>{for(let i=0;i<=n;i++) g.lineTo(i/n*b,Math.max(-9,Math.min(h+9,y(eqDb(w,20*1000**(i/n))))));};
+  const an=!w.by&&(w.l!==30||w.m!==30||w.h!==30||w.c||w.p.some(x=>x[0]!==30));if(w.by) g.setLineDash([5,4]);g.strokeStyle='#4a4e54';g.lineWidth=1;g.beginPath();g.moveTo(0,h/2);g.lineTo(b,h/2);g.stroke();
+  if(an){g.fillStyle='#58b6ff2b';g.beginPath();g.moveTo(0,h/2);pfad();g.lineTo(b,h/2);g.fill();}g.strokeStyle=an?'#8fd0ff':'#767c84';g.lineWidth=dick;g.lineJoin='round';g.beginPath();pfad();g.stroke();g.setLineDash([]);return y;}
+function malKurve(k){const m=flaeche(k.c);if(!m) return;const w={...eqW(k.i),by:byE(k.i)},s=JSON.stringify([w,m]);if(s===k.schl) return;k.schl=s;const [b,h,r]=m,g=stift(k.c,b,h,r);
+  g.fillStyle='#2b2e32';for(const f of [100,1000,1e4]) g.fillRect(fx(f,b),0,1,h);linie(g,w,b,h,16,2);
+  if(k.h){g.strokeStyle='#a7acb3';g.lineWidth=1.5;g.beginPath();g.moveTo(b-13,5);g.lineTo(b-6,5);g.lineTo(b-6,12);g.stroke();}}
+// Points in the large curve: low cut only sideways, the others sideways (frequency) and up and down (gain)
+const ACHSE=20,DBR=17,eqGesperrt=()=>S?.k[PLATZ[ek]].sperre===1;let gross='';
+function punkte(b,h){const w=eqW(ek),e=eqP[ek],y=d=>h/2-d/DBR*h/2,p=(n,f,v,j,g,c,an)=>({n,x:fx(f,b),y:v,j,g,c,an});
+  return[p('LC',w.fc,h-20,0,null,FARBE.C,w.c),p('L',w.fl,y((w.l-30)/2),1,e.l,FARBE.L,w.l!==30),p('M',w.fm,y((w.m-30)/2),2,e.m,FARBE.M,w.m!==30),p('H',w.fh,y((w.h-30)/2),3,e.h,FARBE.H,w.h!==30),...pkte[ek].flatMap((e,n)=>e.s.x?[{...p(String(n+1),stufeHz(e.f.w+1),y((e.g.w-30)/2),4+n,e.g,FARBE[n+1],true),r:e.f,q:e.q}]:[])];}
+function malGross(){if(ek==null) return;const c=$('eqc'),m=flaeche(c);if(!m) return;const w={...eqW(ek),by:byE(ek)},s=JSON.stringify([ek,w,m,griff?.j,griff?.zog]);if(s===gross) return;gross=s;const [b,H,r]=m,h=H-ACHSE,g=stift(c,b,H,r);
+  g.font='500 11px -apple-system,Helvetica,Arial,sans-serif';g.textBaseline='middle';g.fillStyle='#1a1c1e';g.fillRect(0,h,b,ACHSE);
+  g.textAlign='center';for(const [f,t] of [[50,'50 Hz'],[100,'100 Hz'],[200,'200 Hz'],[500,'500 Hz'],[1000,'1 kHz'],[2000,'2 kHz'],[5000,'5 kHz'],[1e4,'10 kHz']]){const x=fx(f,b);g.fillStyle='#2b2e32';g.fillRect(x,0,1,h);g.fillStyle='#a7acb3';if(b>520||![50,200,2000,5000].includes(f)) g.fillText(t,x,h+ACHSE/2);}
+  g.textAlign='left';for(const d of [10,5,-5,-10]){const y=h/2-d/DBR*h/2;g.fillStyle='#2b2e32';g.fillRect(0,y,b,1);g.fillStyle='#8d939b';g.fillText((d>0?'+':'−')+Math.abs(d)+' dB',6,y-8);}
+  g.save();g.beginPath();g.rect(0,0,b,h);g.clip();linie(g,w,b,h,DBR,3);g.restore();g.textAlign='center';
+  for(const p of punkte(b,h)){const nah=griff?.j===p.j;g.globalAlpha=nah?.4:.2;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,nah?28:21,0,7);g.fill();g.globalAlpha=1;g.fillStyle=p.an?p.c:'#1b1d1f';g.strokeStyle=p.c;g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,13,0,7);g.fill();g.stroke();g.fillStyle=p.an?'#15161a':p.c;g.font='700 '+(p.j?13:11)+'px -apple-system,Helvetica,Arial,sans-serif';g.fillText(p.n,p.x,p.y+.5);}
+  if(griff?.zog){const F=griff.j>3?pkte[ek][griff.j-4].f:eqP[ek].f[griff.j],p=['Low Cut','Low','Mid','High'][griff.j]||T('Punkt {0}',griff.j-3),t=p+'  '+F.text(F.w)+(griff.g?'  '+eq(griff.g.w)+' dB':'');g.font='700 16px -apple-system,Helvetica,Arial,sans-serif';const q=g.measureText(t).width/2+12;g.fillStyle='#f0f2f4';g.beginPath();g.roundRect(b/2-q,8,2*q,30,7);g.fill();g.fillStyle='#17181a';g.textAlign='center';g.textBaseline='middle';g.fillText(t,b/2,23.5);}}
+{const e=$('eqg');let letzt=[-1e4,-1];
+  const treffer=ev=>{const q=e.getBoundingClientRect(),x=ev.clientX-q.left-1,y=ev.clientY-q.top-1;let n=null,a=44;for(const p of punkte(e.clientWidth,e.clientHeight-ACHSE)){const d=Math.hypot(p.x-x,p.y-y);if(d<a){a=d;n=p;}}return n;};
+  e.addEventListener('pointerdown',ev=>{if(!S||griff||ek==null) return;const p=treffer(ev);if(!p) return;ev.preventDefault();try{e.setPointerCapture(ev.pointerId);}catch{}const f=p.r||eqP[ek].f[p.j];if(S.q&&freiAn!==!!p.r){freiAn=!!p.r;eqKarten();}
+    griff={id:ev.pointerId,j:p.j,f:S.eqf?f:null,q:p.q,g:!p.r&&eqGesperrt()?null:p.g,x:ev.clientX,y:ev.clientY,t:ev.timeStamp,zog:false,b:e.clientWidth,h:e.clientHeight-ACHSE};griff.fw=f.w;griff.gw=p.g?.w;for(const r of [griff.f,griff.g]) if(r) r.zieht=true;kurven();});
+  e.addEventListener('pointermove',ev=>{const k=griff;if(!k){if(S&&ek!=null&&ev.pointerType==='mouse') e.classList.toggle('fasst',!!treffer(ev));return;}if(ev.pointerId!==k.id) return;const dx=ev.clientX-k.x,dy=k.y-ev.clientY;
+    if(!k.zog){if(Math.hypot(dx,dy)<SCHWELLE) return;k.zog=true;k.x=ev.clientX;k.y=ev.clientY;kurven();return;}
+    const setz=(r,w)=>{w=Math.max(0,Math.min(r.max,Math.round(w)));if(w!==r.w) r.stell(w);};if(k.f) setz(k.f,k.fw+dx/k.b*12*Math.log2(1000));if(k.g) setz(k.g,k.gw+dy/(k.h/2/DBR)*2);});
+  e.addEventListener('pointerup',ev=>{const k=griff;if(!k||ev.pointerId!==k.id) return;if(k.zog||ev.timeStamp-k.t>300) letzt=[-1e4,-1];else if(k.t-letzt[0]<350&&letzt[1]===k.j){letzt=[-1e4,-1];zuruecksetzen(k.q?[k.g]:[k.g,k.f,k.f&&k.j===2?eqP[ek].f[4]:null].filter(Boolean),T('Kanal {0}',ek+1)+' '+([T('Low-Cut-Frequenz'),'Low','Mid','High'][k.j]||T('Punkt {0}',k.j-3)));}else letzt=[ev.timeStamp,k.j];});
+  const los=ev=>{if(!griff||ev.pointerId!==griff.id) return;for(const r of [griff.f,griff.g]) if(r) r.zieht=false;griff=null;kurven();};for(const t of ['pointerup','pointercancel','lostpointercapture']) e.addEventListener(t,los);}
+// Open the EQ of a channel (0-7) or close it (null)
+function eqAuf(i){if(griff) return;if(i!=null&&kk!=null) kpAuf(null);const zu=ek;ek=i;spekNeu();$('eqa').hidden=i==null;$('kan').hidden=i!=null;$('meld').classList.toggle('oben',i!=null);eqKarten();eqP.forEach((e,j)=>{e.wa.classList.toggle('an',j===i);e.wa.setAttribute('aria-pressed',j===i);});
+  if(i!=null){$('eqt').textContent='EQ · '+kanal(i);if(zu==null) $('eqz').focus({preventScroll:true});}else if(zu!=null) $('kan').children[zu].querySelector('.ck').focus({preventScroll:true});zeig();masse();}
+const eqKarten=()=>{const da=!!S?.q||S===null&&freiAn;$('eqm').hidden=!S?.q;eqP.forEach((e,j)=>{e.pn.hidden=j!==ek||freiAn&&da;e.pq.hidden=j!==ek||!freiAn||!da;});[...$('eqm').children].forEach((b,j)=>b.setAttribute('aria-pressed',!!j===freiAn));};
+[T('Grund-EQ'),T('Freie Punkte')].forEach((t,j)=>{const b=mach('button','tk wahl',$('eqm'));b.type='button';b.textContent=t;b.onclick=()=>{freiAn=!!j;eqKarten();};});
+const eqTaste=(t,k,f)=>{const b=mach('button','tk'+k,$('eqt').parentNode);b.type='button';b.textContent=t;b.onclick=f;return b;};
+eqTaste(T('EQ auf Standard'),'',()=>{if(!S||ek==null) return;const e=eqP[ek];zuruecksetzen([...(eqGesperrt()?[]:[e.l,e.m,e.h]),...(S.eqf?e.f:[]),...(S.q?pkte[ek].filter(p=>p.s.x).map(p=>({w:1,grund:0,stell(w){if(p.s.x!==w) p.s.el.onclick();}})):[])],T('Kanal {0}',ek+1)+' EQ');});eqTaste(T('Fertig'),' an',()=>eqAuf(null)).id='eqz';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ek!=null) eqAuf(null);if(kk!=null) kpAuf(null);}});
+// ---- Live spectrum behind the curve. The Mac calculates it from the USB audio of the L-8, which is taken before low cut and EQ.
+// Pale: the input, strong: the same after low cut and EQ, that is input plus curve. Only while the EQ view is open.
+const SPB=121,SPU=-80,SPF=Array.from({length:SPB},(_,b)=>20*2**(b/12)),SPT={weg:T('Kein Ton vom L-8: am Pult MIXER, AUDIO I/F, PC/Mac wählen'),recht:T('Der Mac darf nicht mithören: Systemeinstellungen, Datenschutz & Sicherheit, Mikrofon, Terminal einschalten, dann die Fernsteuerung neu starten'),frage:T('Am Mac bitte den Zugriff auf das Mikrofon erlauben'),rate:T('Bei 96 kHz gibt es kein Spektrum'),stumm:T('Auf keinem Kanal kommt Ton an'),fehlt:T('Das Spektrum-Programm fehlt am Mac'),alt:T('Für das Spektrum die Fernsteuerung am Mac neu starten')};
+let spAn=true,spAb=null,spMeld='',spZiel=null,spIst=new Float32Array(SPB).fill(-130),spZeit=0,spLauf=0,spLetzt=0;try{spAn=localStorage.getItem('l8spektrum')!=='0';}catch{}
+function spekNeu(){spAb?.abort();spAb=null;spZiel=null;spMeld='';spIst.fill(-130);if(ek==null||!spAn||document.hidden){malSpek();return;}const ab=spAb=new AbortController(),i=ek;
+  (async()=>{while(!ab.signal.aborted){try{const r=await fetch('/spektrum/'+i,{headers:kopf(),signal:ab.signal,cache:'no-store'});if(r.status===404) spMeld='alt';if(!r.ok) throw 0;const l=r.body.getReader(),d=new TextDecoder();let p='';
+      for(;;){const {value,done}=await l.read();if(done) break;p+=d.decode(value,{stream:true});const z=p.split('\n');p=z.pop();for(const x of z){if(x[0]==='e') spMeld=x.slice(2);else if(x[0]==='s'){const q=x.split(' ');if(+q[1]!==i||q.length!==SPB+3) continue;spZiel=Float32Array.from(q.slice(3),Number);spZeit=performance.now();spMeld='';}}}}
+    catch{}if(!ab.signal.aborted) await schlaf(1500);}})();if(!spLauf) spLauf=requestAnimationFrame(spekBild);}
+// Rises almost at once, falls 30 dB per second
+function spekBild(t){spLauf=0;if(ek==null||!spAn||document.hidden) return;const dt=Math.min(.1,Math.max(0,(t-spLetzt)/1000));spLetzt=t;const da=spZiel&&performance.now()-spZeit<400;for(let b=0;b<SPB;b++){const z=da?spZiel[b]:-130;spIst[b]=z>spIst[b]?spIst[b]+(z-spIst[b])*(1-Math.exp(-dt/.025)):Math.max(z,spIst[b]-30*dt);}malSpek();spLauf=requestAnimationFrame(spekBild);}
+function malSpek(){const c=$('eqs'),m=flaeche(c);if(!m) return;const [b,H,r]=m,h=H-ACHSE;if(c.width!==Math.round(b*r)||c.height!==Math.round(H*r)){c.width=Math.round(b*r);c.height=Math.round(H*r);}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,b,H);if(ek==null||!spAn) return;
+  const y=v=>Math.min(h+4,v/SPU*h),w=eqW(ek),pfad=f=>{let x0=0,y0=0;for(let i=0;i<SPB;i++){const x=fx(SPF[i],b),q=y(f(i));if(i) g.quadraticCurveTo(x0,y0,(x0+x)/2,(y0+q)/2);else g.lineTo(x,q);x0=x;y0=q;}g.lineTo(b,y0);};
+  g.save();g.beginPath();g.rect(0,0,b,h);g.clip();const nach=i=>spIst[i]+(spIst[i]<=-120?0:byE(ek)?0:eqDb(w,SPF[i]));
+  const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'#4fd6b4b0');v.addColorStop(1,'#4fd6b430');g.fillStyle=v;g.beginPath();g.moveTo(0,h+4);pfad(nach);g.lineTo(b,h+4);g.fill();
+  g.strokeStyle='#6fe0c4';g.lineWidth=1.2;g.beginPath();pfad(nach);g.stroke();g.strokeStyle='#c9ced680';g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();pfad(i=>spIst[i]);g.stroke();g.setLineDash([]);g.restore();
+  g.font='500 11px -apple-system,Helvetica,Arial,sans-serif';g.textBaseline='middle';g.textAlign='right';g.fillStyle='#4f9c8a';for(const d of [-20,-40,-60]) g.fillText('−'+-d+' dB',b-6,y(d));
+  const t=spMeld?SPT[spMeld]||T('Kein Spektrum'):'';if(t){g.textAlign='left';g.fillStyle='#ffc93c';const wo=t.split(' ');let z='',yy=14;for(const x of [...wo,null]){if(x===null||g.measureText(z+x).width>b-90){g.fillText(z,62,yy);yy+=15;z='';}if(x!==null) z+=x+' ';}}
+  else{g.textAlign='left';g.fillStyle='#4fd6b4';g.fillRect(62,10,14,8);g.fillStyle='#c9ced6';g.fillText(byE(ek)?T('zu hören (Bypass)'):T('hinter dem EQ'),81,14.5);g.strokeStyle='#c9ced6b0';g.setLineDash([3,3]);g.beginPath();g.moveTo(62,30);g.lineTo(76,30);g.stroke();g.setLineDash([]);g.fillText(T('Eingang'),81,30.5);}}
+document.addEventListener('visibilitychange',spekNeu);
+{const b=eqTaste(T('Spektrum'),' wahl',()=>{spAn=!spAn;try{localStorage.setItem('l8spektrum',spAn?'1':'0');}catch{}b.setAttribute('aria-pressed',spAn);spekNeu();});b.setAttribute('aria-pressed',spAn);$('eqt').parentNode.insertBefore(b,$('eqh').nextSibling);}
+fuss(mach('div','zug',$('aus')),'EFX',T('Effekt-Return'),[w=>[0,10,0,w],()=>S.efx.mute],[w=>[3,0,mix,w],()=>S.efx.f[mix],true]);
+fuss(mach('div','zug',$('aus')),'MASTER','Master',[w=>[0,11,0,w],()=>S.master.mute],[w=>[2,0,0,w],()=>S.master.f],8);
+// ---- Scenes, effect, display (from test version 3 on)
+// Buttons and knob steps are sent in order, none may get lost
+let kette=Promise.resolve(),schlange=0;
+function drueck(b){if(!S||schlange>12) return;notiere(paare(b));schlange++;kette=kette.then(async()=>{try{const r=await fetch('/stell',{method:'POST',headers:kopf(),body:JSON.stringify(b),signal:AbortSignal.timeout(3000)});if(!r.ok) throw 0;}catch{status(T('Die letzte Taste kam nicht an.'),true);}await new Promise(r=>setTimeout(r,30));schlange--;});}
+const taste=(ort,t,f)=>{const b=mach('button','tk',ort);b.type='button';b.textContent=t;b.onclick=f;return b;};
+const TYP=['Hall 1','Hall 2','Room','Plate','Delay','Chorus','Vocal 1','Vocal 2'],PAR=[['TONE','DECAY'],['TONE','DECAY'],['TONE','DECAY'],['TONE','DECAY'],['TIME','FEEDBACK'],['TONE','RATE'],['TIME','DECAY'],['TIME','DECAY']];
+const BER=[[[0,100],[0,100]],[[0,100],[0,100]],[[0,100],[0,100]],[[0,100],[0,100]],[[9,999],[0,100]],[[0,100],[1,49]],[[9,499],[0,100]],[[9,329],[0,100]]]; // limits as in the firmware
+const eft=TYP.map((n,i)=>taste($('eft'),n,()=>drueck([11,0,0,i])));let typ=-1;
+const efr=[0,1].map(i=>{const e=$('ef'+i),k=mach('div','knopf',e),f=mach('div','kf',e),n=mach('b','',f);const x=new Knopf(k,100,w=>{const v=w+x.min;return[12,i,v>>7,v&127];},()=>S.regler?Math.max(0,S.regler[i]-x.min):0,()=>T('Effekt')+' '+n.textContent,w=>String(w+x.min),null);
+  x.farbe=FARBE.E;x.min=0;x.titel=n;x.tx=mach('span','',f);for(const [t,d] of [['−',-1],['+',1]]) taste(e,t,()=>{if(S) x.stell(Math.max(0,Math.min(x.max,x.w+d)));}).setAttribute('aria-label',(d<0?T('Effektregler {0} kleiner',i+1):T('Effektregler {0} größer',i+1)));return x;});
+const MODI=[['MIXER',51,2],['EFFECT',52,3],['SCENE',53,4],['RECORDER',54,1]],FN={1:['⏮','⏭','TEMPO','SETTING','■','▶','●','OVERDUB'],2:['MASTER','MIX A','MIX B','MIX C','MIX COPY','MIX PASTE','AUDIO I/F','SOUND PAD'],3:TYP,4:['1','2','3','4','5','6','7','RESET']};
+const LANG={'⏮':T('Zurück'),'⏭':T('Vor'),'■':'Stop','▶':'Play','●':T('Aufnahme')};let modus=1;
+const mod=MODI.map(([t,c])=>taste($('mod'),t,()=>drueck([9,c,5,0]))),fnt=Array.from({length:8},(_,i)=>taste($('fnt'),'',()=>drueck([9,43+i,5,0])));
+taste($('men'),T('◀ Drehen'),()=>drueck([10,5,0,63]));taste($('men'),T('Drücken'),()=>drueck([9,10,5,0]));taste($('men'),T('Drehen ▶'),()=>drueck([10,5,0,65]));
+const pults=Array.from({length:7},(_,i)=>taste($('szp'),String(i+1),()=>{const t=T('Szene {0} aus dem L-8 geladen.',i+1);if(S?.rueck) tuSzene({tu:'pult',i},t,T('Szene {0} aus dem L-8',i+1));else{drueck([13,0,0,i]);szm(t);}}));
+function zeigMehr(){const neu=S.fassung>=3;document.body.classList.toggle('alt',!neu);$('tabs').hidden=!neu;if(!neu){if(lade) oeffne(null);return;}
+  for(const [q,i,n] of spuren){const z=S.spur[i];q.classList.toggle('s1',z===1);q.classList.toggle('s2',z===2);q.textContent=['REC/PLAY','PLAY','REC'][z];q.setAttribute('aria-label',n+' '+T('Spur')+': '+[T('aus'),T('Wiedergabe'),T('Aufnahme')][z]);}
+  if(S.typ!==typ&&BER[S.typ]){typ=S.typ;efr.forEach((x,i)=>{const [a,b]=BER[typ][i];x.min=a;x.max=b-a;x.schl='';x.titel.textContent=PAR[typ][i];x.el.setAttribute('aria-valuemax',x.max);for(const q of Object.values(x.senders)) q.bis=0;});efr.forEach(x=>x.neu());}
+  eft.forEach((b,i)=>b.classList.toggle('an',i===S.typ));if(S.seite>=1&&S.seite<=4) modus=S.seite;mod.forEach((b,i)=>b.classList.toggle('an',MODI[i][2]===modus));
+  fnt.forEach((b,i)=>{const t=FN[modus][i],z=S.fn[i];if(b.textContent!==t){b.textContent=t;b.setAttribute('aria-label',LANG[t]||t);}b.className='tk'+(LANG[t]?' gz':'')+(z?modus===1&&i===5?' gruen':modus===1&&i>=6?' rot':' an':'')+(z===2?' blinkt':'');});
+  pults.forEach((b,i)=>{b.disabled=!(S.belegt>>i&1);b.classList.toggle('an',S.szene===i&&!b.disabled);});
+  const l=S.last;zeigKomp();$('lst').textContent=!l?'':l.ton!=null?T('Rechenlast gesamt {0} %, Ton {1} %, Ton-Spitze {2} %.',l.ges.toFixed(0),l.ton.toFixed(0),l.spitze.toFixed(0)):T('Rechenlast gesamt {0} %.',l.ges.toFixed(0));}
+// ---- Compressor (from test version 5 on)
+const VERH=[dez('1.5:1'),'2:1','3:1','4:1','6:1','10:1','20:1','Limit'],TEMPO=['2 / 80 ms','10 / 180 ms','30 / 500 ms'],KG=[0,20,3,0,1,0,0];
+const ATT=[.5,1,1.5,2,3,4,5,7,10,15,20,30,40,60,80,100],REL=[30,40,60,80,110,145,180,220,300,440,600,800,1000,1300,1600,2000],msT=x=>x>=1000?(x/1000).toFixed(1).replace('.',KOMMA)+' s':String(x).replace('.',KOMMA)+' ms';
+const KN=[[T('Schwelle'),50,(i,w)=>[16,i,1,50-w],K=>50-K(1),w=>(w===50?'':'−')+(50-w)+' dB',30],[T('Verhältnis'),7,(i,w)=>[16,i,2,w],K=>K(2),w=>VERH[w],3],['Attack',15,(i,w)=>[16,i,4,w],K=>S.fassung<6?6:K(4),w=>msT(ATT[w]),6],['Release',15,(i,w)=>[16,i,5,w],K=>S.fassung<6?5:K(5),w=>msT(REL[w]),5],[T('Aufholen'),24,(i,w)=>[16,i,3,w],K=>K(3),w=>'+'+(w/2).toFixed(1).replace('.',KOMMA)+' dB',0],['Knee',12,(i,w)=>[21,i,0,w],(K,i)=>S.kn?.[i]??6,w=>w?w+' dB':T('hart'),6]];
+const kps=Array.from({length:8},(_,i)=>{const K=j=>S.komp?S.komp[i][j]:KG[j],pn=mach('div','kpc',$('kpp'));pn.hidden=true;
+  const karte=(n,t)=>{const k=mach('div','ec',pn);mach('h2','',k).textContent=n;const d=mach('div','',k);mach('p','',k).textContent=t;return d;};
+  const z0=karte(T('KANAL {0}',i+1),T('COMP stellt alle Werte zusammen ein. Zeigt er „manuell“, sind einzelne nachgestellt. Weiterdrehen setzt wieder den Standard.')),z1=karte(T('KENNLINIE'),T('Ab der Schwelle wird leiser gemacht, je höher das Verhältnis, desto stärker. Knee macht den Übergang weich.')),z2=karte(T('TEMPO'),T('Attack: wie schnell er zugreift. Release: wie schnell er wieder loslässt.')),z3=karte(T('LAUTER'),T('Hebt den ganzen Kanal danach wieder an.'));
+  const kc=kompRegler(z0,i,'COMP');kc.kasten.classList.add('kc');kc.paar=kompR[i];kompR[i].paar=kc;const an=mach('button','taste',z0),as=schalte(an,T('Kompressor Kanal {0}',i+1),w=>[16,i,0,w],()=>K(0));as.wort=true;
+  const k=KN.map(([n,m,bf,l,x,g],j)=>dreh([z1,z1,z2,z2,z3,z1][j],i,'',T('Kompressor')+' '+n,m,w=>bf(i,w),()=>l(K,i),x,g,'K',n));
+  const tp={x:1,s:new Sender()},tz=()=>{tb2.textContent=TEMPO[tp.x];},setz=x=>{tp.x=x;tp.s.gib([16,i,4,x]);tz();},tb2=taste(z2,'',()=>{if(S) setz((tp.x+1)%3);});tb2.setAttribute('aria-label',T('Kompressor Kanal {0} Attack und Release',i+1));
+  const wa=mach('button','',$('kpw'));wa.type='button';mach('b','',wa).textContent=i+1;const ws=mach('small','',wa),wb=mach('i','',mach('span','rb',wa));wa.onclick=()=>kpAuf(i);
+  return{pn,wa,k,kc,as,setz,tp,neu(){if(tp.s.frei) tp.x=K(4);tz();const alt=S.fassung<6;tb2.hidden=!alt;k[2].kasten.hidden=k[3].kasten.hidden=alt;k[5].kasten.hidden=!S.kn;const g=K(6)||0;ws.textContent=byK(i)?'Bypass':K(0)?'−'+g.toFixed(0)+' dB':T('aus');wa.classList.toggle('kan',!!K(0));wa.setAttribute('aria-label',T('Kompressor Kanal {0}',i+1)+', '+(K(0)?T('an'):T('aus')));wb.style.width=Math.min(100,g/24*100)+'%';}};});
+// Show what COMP sets on the single controls at once, without waiting for the reply. The server sets the same values.
+function kompFolgt(i,w){const e=kps[i],t=Date.now()+600;e.as.x=w?1:0;e.as.zeig();SENDER[[16,i,0]]??=new Sender();SENDER[[16,i,0]].bis=t;if(!w) return;[50-w,3,6,relStufe(w),w].forEach((v,j)=>{const x=e.k[j];x.sender(x.befehl(0)).bis=t;x.w=v;x.male();});}
+function kpAuf(i){if(kgriff) return;if(i!=null&&ek!=null) eqAuf(null);const zu=kk;kk=i;$('kpa').hidden=i==null;$('kan').hidden=i!=null;$('meld').classList.toggle('oben',i!=null);verlauf.length=0;kps.forEach((e,j)=>{e.pn.hidden=j!==i;e.wa.classList.toggle('an',j===i);e.wa.setAttribute('aria-pressed',j===i);});
+  if(i!=null){$('kpt').textContent=T('Kompressor')+' · '+kanal(i);if(zu==null) $('kpz').focus({preventScroll:true});}else if(zu!=null) $('kan').children[zu].querySelector('.kb').focus({preventScroll:true});zeig();masse();}
+const kpTaste=(t,k,f)=>{const b=mach('button','tk'+k,$('kpt').parentNode);b.type='button';b.textContent=t;b.onclick=f;return b;};
+kpTaste(T('Auf Standard'),'',()=>{if(!S||kk==null) return;const e=kps[kk],alt=S.fassung<6,l=alt?[0,1,4].map(j=>e.k[j]):S.kn?[...e.k]:e.k.slice(0,5);if(alt&&e.tp.x!==1){const x=e.tp.x,p={w:x,grund:1,stell:e.setz,merke:()=>()=>e.setz(x)};l.push(p);}zuruecksetzen(l,T('Kompressor Kanal {0}',kk+1));});kpTaste(T('Fertig'),' an',()=>kpAuf(null)).id='kpz';
+// Curve as in the L-8: soft edge, W dB wide (always 6 before version 1.48). History: level after the compressor and gain reduction of the last seconds.
+const absenk=(x,thr,q,W=6)=>{const s=1-1/[1.5,2,3,4,6,10,20,1000][q],d=x-thr;return Math.min(72,2*d<=-W?0:2*d<W?s*(d+W/2)**2/(2*W):s*d);};
+let kgriff=null,kennAlt='',kPunkt=null;const verlauf=[],VSEK=8;
+const kform=()=>{const e=kps[kk];return{an:e.as.x&&!byK(kk),thr:e.k[0].w-50,q:e.k[1].w,auf:e.k[4].w/2,kn:e.k[5].w};};
+function malKenn(){if(kk==null) return;const c=$('kpg').querySelector('canvas'),m=flaeche(c);if(!m) return;const f=kform(),s=JSON.stringify([kk,f,m,kPunkt,!!kgriff?.zog]);if(s===kennAlt) return;kennAlt=s;const [b,H,r]=m,g=stift(c,b,H,r),h=H-ACHSE,X=x=>(x+60)/60*b,Y=y=>(12-y)/72*h;
+  g.font='500 11px -apple-system,Helvetica,Arial,sans-serif';g.textBaseline='middle';g.fillStyle='#1a1c1e';g.fillRect(0,h,b,ACHSE);for(const d of [-50,-40,-30,-20,-10,0]){g.fillStyle='#2b2e32';if(d) g.fillRect(X(d),0,1,h);g.fillRect(0,Y(d),b,1);g.fillStyle='#8d939b';g.textAlign='center';if(d&&(b>300||d%20===0)) g.fillText('−'+-d,X(d),h+ACHSE/2);g.textAlign='left';if(d%20===0&&d>-60) g.fillText((d?'−'+-d:'0')+' dB',5,Y(d)-8);}
+  g.textAlign='right';g.fillStyle='#8d939b';g.fillText(T('Eingang'),b-6,h+ACHSE/2);g.save();g.beginPath();g.rect(0,0,b,h);g.clip();
+  g.strokeStyle='#5a5f66';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(-60),Y(-60));g.lineTo(X(0),Y(0));g.stroke();g.setLineDash([]);const aus=x=>f.an?x-absenk(x,f.thr,f.q,f.kn)+f.auf:x;
+  g.strokeStyle=f.an?'#ffd04a':'#767c84';g.lineWidth=3;g.beginPath();for(let i=0;i<=120;i++) g.lineTo(X(i/2-60),Y((x=>x-absenk(x,f.thr,f.q,f.kn)+f.auf)(i/2-60)));g.stroke();
+  const p=kennPunkt(b,h);g.globalAlpha=kgriff?.4:.2;g.fillStyle='#ffd04a';g.beginPath();g.arc(p.x,p.y,kgriff?28:21,0,7);g.fill();g.globalAlpha=1;g.fillStyle=f.an?'#ffd04a':'#1b1d1f';g.strokeStyle='#ffd04a';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,13,0,7);g.fill();g.stroke();g.fillStyle=f.an?'#15161a':'#ffd04a';g.textAlign='center';g.font='700 13px -apple-system,Helvetica,Arial,sans-serif';g.fillText(T('S'),p.x,p.y+.5);
+  if(kPunkt&&kPunkt[0]>-60){g.fillStyle='#fff';g.shadowColor='#58b6ff';g.shadowBlur=10;g.beginPath();g.arc(X(Math.min(0,kPunkt[0])),Y(kPunkt[1]),6,0,7);g.fill();g.shadowBlur=0;}g.restore();
+  if(kgriff?.zog){const t=T('Schwelle')+'  '+kps[kk].k[0].text(kps[kk].k[0].w);g.font='700 16px -apple-system,Helvetica,Arial,sans-serif';const q=g.measureText(t).width/2+12;g.fillStyle='#f0f2f4';g.beginPath();g.roundRect(b/2-q,8,2*q,30,7);g.fill();g.fillStyle='#17181a';g.textAlign='center';g.textBaseline='middle';g.fillText(t,b/2,23.5);}}
+const kennPunkt=(b,h)=>{const f=kform();return{x:(f.thr+60)/60*b,y:(12-(f.thr-absenk(f.thr,f.thr,f.q,f.kn)+f.auf))/72*h};};
+function malVerlauf(){if(kk==null) return;const c=$('kpv').querySelector('canvas'),m=flaeche(c);if(!m) return;const [b,H,r]=m,g=stift(c,b,H,r),h=H-ACHSE,t=performance.now(),X=z=>b-(t-z)/1000/VSEK*b,L=v=>h-Math.max(0,(v+60)/60)*h,R=v=>Math.min(1,v/24)*h;
+  g.font='500 11px -apple-system,Helvetica,Arial,sans-serif';g.textBaseline='middle';g.fillStyle='#1a1c1e';g.fillRect(0,h,b,ACHSE);g.fillStyle='#2b2e32';for(let i=1;i<VSEK/2;i++) g.fillRect(b*i*2/VSEK,0,1,h);for(const d of [6,12,18]) g.fillRect(0,R(d),b,1);
+  const l=verlauf;if(l.length>1){g.fillStyle='#8a929c55';g.beginPath();g.moveTo(X(l[0][0]),h);for(const v of l) g.lineTo(X(v[0]),L(v[1]));g.lineTo(X(l.at(-1)[0]),h);g.fill();g.fillStyle='#ffd04a55';g.strokeStyle='#ffd04a';g.lineWidth=2;g.beginPath();g.moveTo(X(l[0][0]),0);for(const v of l) g.lineTo(X(v[0]),R(v[2]));g.lineTo(X(l.at(-1)[0]),0);g.fill();g.beginPath();for(const v of l) g.lineTo(X(v[0]),R(v[2]));g.stroke();}
+  g.textAlign='right';g.fillStyle='#d9b64a';for(const d of [6,12,18]) g.fillText('−'+d+' dB',b-6,R(d)-8);const a=S?.komp?.[kk][6]||0;g.textAlign='left';g.font='700 20px -apple-system,Helvetica,Arial,sans-serif';g.fillStyle='#ffd04a';g.fillText(T('Absenkung {0} dB',a.toFixed(1).replace('.',KOMMA)),10,h-18);
+  g.font='500 11px -apple-system,Helvetica,Arial,sans-serif';g.fillStyle='#a7acb3';g.fillText(T('gelb: Absenkung, grau: Pegel'),8,h+ACHSE/2);g.textAlign='right';g.fillText(T('letzte {0} s',VSEK),b-6,h+ACHSE/2);}
+// Level after the compressor: measured after the fader, with the fader calculated out. Muted or fader down: input level without EQ.
+function kpPegel(aus,ein){if(kk==null||!S?.komp) return;const k=S.k[PLATZ[kk]],fd=FDB[k.f[S.pm]],q=byK(kk)?[0]:S.komp[kk],a=q[0]?q[6]:0,mu=q[0]?q[3]/2:0,gut=!k.mute&&fd!=null&&aus[kk]>-90;const nach=gut?aus[kk]-fd:ein[kk]>-90?ein[kk]-a+mu:-99,x=nach>-99?nach+a-mu:-99;kPunkt=x>-60?[Math.round(x*2)/2,Math.round(nach*2)/2]:null;const t=performance.now();verlauf.push([t,nach,a]);while(verlauf.length&&t-verlauf[0][0]>VSEK*1000+300) verlauf.shift();malVerlauf();malKenn();}
+{const e=$('kpg');let letzt=-1e4;const trifft=ev=>{const q=e.getBoundingClientRect(),p=kennPunkt(e.clientWidth,e.clientHeight-ACHSE);return Math.hypot(ev.clientX-q.left-1-p.x,ev.clientY-q.top-1-p.y)<48;};
+  e.addEventListener('pointerdown',ev=>{if(!S||kgriff||kk==null||!trifft(ev)) return;ev.preventDefault();try{e.setPointerCapture(ev.pointerId);}catch{}const k=kps[kk].k[0];kgriff={id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:ev.timeStamp,w:k.w,k,zog:false};k.zieht=true;kurven();});
+  e.addEventListener('pointermove',ev=>{const q=kgriff;if(!q){if(S&&kk!=null&&ev.pointerType==='mouse') e.classList.toggle('fasst',trifft(ev));return;}if(ev.pointerId!==q.id) return;if(!q.zog){if(Math.hypot(ev.clientX-q.x,ev.clientY-q.y)<SCHWELLE) return;q.zog=true;q.x=ev.clientX;return;}const w=Math.max(0,Math.min(50,Math.round(q.w+(ev.clientX-q.x)/e.clientWidth*60)));if(w!==q.k.w) q.k.stell(w);});
+  e.addEventListener('pointerup',ev=>{const q=kgriff;if(!q||ev.pointerId!==q.id) return;if(q.zog||ev.timeStamp-q.t>300) letzt=-1e4;else if(q.t-letzt<350){letzt=-1e4;zuruecksetzen([q.k]);}else letzt=ev.timeStamp;});
+  const los=ev=>{if(!kgriff||ev.pointerId!==kgriff.id) return;kgriff.k.zieht=false;kgriff=null;kurven();};for(const t of ['pointerup','pointercancel','lostpointercapture']) e.addEventListener(t,los);}
+function zeigKomp(){const da=!!S.komp;if(document.body.classList.contains('kompda')!==da){document.body.classList.toggle('kompda',da);masse();}if(!da){if(kk!=null) kpAuf(null);return;}
+  kps.forEach(f=>f.neu());document.querySelectorAll('#kan .nr').forEach((n,i)=>{n.classList.toggle('kan',!!S.komp[i][0]);n.title=S.komp[i][0]?T('Kompressor an'):'';});
+  kbalken.forEach(([b,i])=>b.style.width=Math.min(100,S.komp[i][6]/24*100)+'%');
+  $('kph').textContent=S.schutz?T(S.q?'Kompressoren und freie EQ-Punkte wegen hoher Rechenlast abgeschaltet, bitte weniger einschalten.':'Der L-8 hat alle Kompressoren abgeschaltet, weil die Tonberechnung fast zu lange gedauert hat. Bitte weniger Kompressoren einschalten.'):S.last&&S.last.spitze>=80?T(S.q?'Tonberechnung zu {0} % ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren und freien EQ-Punkte ab.':'Die Tonberechnung ist mit {0} % in der Spitze hoch ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren ab.',S.last.spitze.toFixed(0)):'';}
+// ---- EQ frequencies (adjustable from version 1.47 on)
+function zeigEq(){const da=!!S.eqf;if(document.body.classList.contains('eqda')!==da){document.body.classList.toggle('eqda',da);masse();}
+  lcFeld.forEach((e,i)=>{const c=da?S.eqf[i][0]:0,t=eqText(0,c);if(e.textContent!==t) e.textContent=t;e.classList.toggle('geaendert',!!c);eqP[i].wa.classList.toggle('stumm',!!S.k[PLATZ[i]].mute);});
+  $('eqh').textContent=ek!=null&&eqGesperrt()?T('Der EQ dieses Kanals ist am Pult gesperrt.'):T('Punkte ziehen, Doppeltipp setzt zurück');}
+// Drawer
+let lade=null;const TABS=[['szenen',T('Szenen')],['effekt',T('Effekt')],['gain','Gain'],['kanaele',T('Kanäle')],['display','Display'],['mon',T('Kopfhörer')]];
+// Scenes, gain and channels share one menu
+const IMMENU=['szenen','gain','kanaele'],navz=mach('div','nav',$('tabs')),navb=mach('button','',navz),navm=mach('div','sprm',navz),navZu=()=>{navm.hidden=true;navb.setAttribute('aria-expanded','false');};
+navb.id='navb';navb.type='button';navb.innerHTML='<svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';navb.prepend(T('Menü'));navb.setAttribute('aria-haspopup','true');navb.setAttribute('aria-controls','navm');navm.id='navm';navZu();
+navb.onclick=()=>{navm.hidden=!navm.hidden;navb.setAttribute('aria-expanded',!navm.hidden);};document.addEventListener('pointerdown',e=>{if(!navz.contains(e.target)) navZu();},true);navz.addEventListener('keydown',e=>{if(e.key==='Escape'&&!navm.hidden){navZu();navb.focus();}});
+{const z=mach('button','tk',$('lade'));z.id='ladz';z.type='button';z.textContent='✕';z.setAttribute('aria-label',T('Schließen'));z.onclick=()=>oeffne(null);}
+const tb=TABS.map(([k,t])=>{const b=mach('button','',IMMENU.includes(k)?navm:$('tabs'));b.type='button';b.textContent=t;b.onclick=()=>oeffne(lade===k?null:k);return b;});
+{const b=tb[TABS.length-1];b.id='monb';b.setAttribute('aria-label',T('Kopfhörer'));b.title=T('Kopfhörer');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6"/></svg>';$('mixe').after(b);}
+function oeffne(k){lade=k;navZu();$('ladz').hidden=k==='effekt'||k==='display';navb.classList.toggle('an',IMMENU.includes(k));$('lade').hidden=!k;TABS.forEach(([n],i)=>{$('l-'+n).hidden=n!==k;tb[i].classList.toggle('an',n===k);tb[i].setAttribute('aria-pressed',n===k);});if(k==='szenen') tuSzene({tu:'liste'});if(k==='display') bilder();if(S&&k==='mon') zeigMon();neuMalen();}
+let malt=false;async function bilder(){if(malt) return;malt=true;const x=$('lcd').getContext('2d');
+  while(lade==='display'){try{if(S&&!document.hidden){const r=await fetch('/bild',{headers:kopf(),signal:AbortSignal.timeout(3000)});if(r.ok){const d=new Uint8Array(await r.arrayBuffer()),p=x.createImageData(96,64);for(let i=0;i<6144;i++) p.data.set(d[(i/768|0)*96+i%96]>>((i/96|0)&7)&1?[20,30,40,255]:[207,227,234,255],4*i);x.putImageData(p,0,0);}}}catch{}await schlaf(120);}malt=false;}
+// Scenes on the Mac
+const szm=(t,schlecht)=>{$('szm').textContent=t;$('szm').className=schlecht?'schlecht':'';};let auf=null,szl=[],szlauf=false;
+async function tuSzene(q,ok,titel){while(szlauf) await schlaf(50);szlauf=true;try{const r=await fetch('/szene',{method:'POST',headers:kopf(),body:JSON.stringify(q),signal:AbortSignal.timeout(15000)}),a=await r.json();if(!r.ok){szm(T(a.grund||'Das hat nicht geklappt.'),true);return;}
+    if(a.schritt){bekannt.clear();neuerSchritt({sz:a.schritt,t:titel||T('Szene')});zeigVerlauf();}szl=a.liste;$('szz').disabled=!a.zurueck;liste();if(q.tu==='laden'||q.tu==='zurueck') setTimeout(()=>gainListe(a.gs),50);if(ok) szm(ok+(a.ab?' '+(a.ab===1?T('1 Wert weicht ab.'):T('{0} Werte weichen ab.',a.ab)):''));return true;}
+  catch{szm(T('Keine Antwort vom Mac.'),true);}finally{szlauf=false;}}
+function liste(){const o=$('szl');o.textContent='';if(!szl.length) mach('p','',o).textContent=T('Noch keine Szene gemerkt. Stell den Mixer ein, gib einen Namen ein und tippe auf Merken.');
+  szl.forEach((s,i)=>{const z=mach('div','sz',o);taste(z,s.name,()=>{szm(T('„{0}“ wird geladen …',s.name));tuSzene({tu:'laden',id:s.id},T('„{0}“ ist geladen.',s.name),T('Szene „{0}“',s.name));});
+    const m=taste(z,'⋯',()=>{auf=auf===s.id?null:s.id;liste();});m.setAttribute('aria-label',T('{0} bearbeiten',s.name));m.setAttribute('aria-expanded',auf===s.id);if(auf!==s.id) return;
+    const b=mach('div','mehr',z);taste(b,T('Mit aktuellem Stand überschreiben'),()=>{if(confirm(T('„{0}“ mit dem aktuellen Stand überschreiben?',s.name))){auf=null;tuSzene({tu:'ersetzen',id:s.id},T('„{0}“ ist überschrieben.',s.name));}});
+    taste(b,T('Umbenennen'),()=>{const n=prompt(T('Neuer Name'),s.name);if(n&&n.trim()){auf=null;tuSzene({tu:'name',id:s.id,name:n},T('Umbenannt.'));}});
+    taste(b,T('Nach oben'),()=>tuSzene({tu:'hoch',id:s.id})).disabled=!i;taste(b,T('Löschen'),()=>{if(confirm(T('„{0}“ löschen?',s.name))){auf=null;tuSzene({tu:'weg',id:s.id},T('„{0}“ ist gelöscht.',s.name));}});});}
+$('szneu').onclick=async()=>{const n=$('szn').value.trim();if(await tuSzene({tu:'merken',name:n||T('Szene {0}',szl.length+1)},T('Stand gemerkt.'))) $('szn').value='';};
+$('szn').onkeydown=e=>{if(e.key==='Enter') $('szneu').click();};$('szz').onclick=()=>tuSzene({tu:'zurueck'},T('Der vorherige Stand ist wieder da.'),T('Vorheriger Stand'));
+// ---- Names and hidden channels
+const ANL={n:Array(8).fill(''),v:Array(8).fill(0)},an=()=>S?.an||ANL,sichtbar=()=>an().v.filter(x=>!x).length||8,kanal=i=>T('Kanal {0}',i+1)+(an().n[i]?' · '+an().n[i]:'');
+async function stellAnsicht(q){const pa=S?paare(q):[],nr=griffNr;try{const r=await fetch('/ansicht',{method:'POST',headers:kopf(),body:JSON.stringify(q),signal:AbortSignal.timeout(5000)});if(r.ok) notiere(pa,nr);else melde(r.status===400?T('Mindestens ein Kanal bleibt sichtbar.'):T('Das ließ sich nicht speichern.'),null,5000);}catch{melde(T('Keine Antwort vom Mac.'),null,5000);}}
+const knz=PLATZ.map((_,i)=>{const z=mach('div','kz',$('knl'));mach('b','',z).textContent=i+1;const e=mach('input','',z);e.maxLength=14;e.placeholder='Name';e.autocomplete='off';e.setAttribute('aria-label',T('Name für Kanal {0}',i+1));const fertig=()=>{if(S&&e.value.trim()!==an().n[i]) stellAnsicht({i,n:e.value});};e.onblur=fertig;e.onkeydown=x=>{if(x.key==='Enter') e.blur();if(x.key==='Escape'){x.stopPropagation();e.value=an().n[i];e.blur();}};
+  const b=taste(z,'',()=>{if(S) stellAnsicht({i,v:an().v[i]?0:1});});return{e,b};});
+$('kna').onclick=()=>{if(S) stellAnsicht({alle:1});};
+// ---- GAIN targets, channels 1-6: the eleven marks on the mixer lie on the clock hours 7 to 5. Position in tenths of a degree, 0 = fully left, 3000 = fully right.
+// dB is only shown at both ends, like on the mixer; the taper in between is not known.
+const gsoll=()=>S?.an?.gs||Array.from({length:6},()=>[0,0]),uhr=w=>{const m=Math.round(w/25)*5;if(!m) return T('ganz links');if(m===600) return T('ganz rechts');const h=(6+Math.floor(m/60))%12+1,q=m%60;return q?T('{0}:{1} Uhr',h,String(q).padStart(2,'0')):T('{0} Uhr',h);},schub=i=>i<2?'Hi-Z':'−26 dB',enden=(i,p)=>p?i<2?['−3','+41']:['−16','+28']:['+10','+54'];
+const GAINF='#cfd4da';
+function malGain(g,b,i,w,p){const c=b/2,y=b*.47,R=b*.24,A=t=>(t*30-240)*Math.PI/180,L=(a,r1,r2)=>{g.beginPath();g.moveTo(c+Math.cos(a)*r1,y+Math.sin(a)*r1);g.lineTo(c+Math.cos(a)*r2,y+Math.sin(a)*r2);g.stroke();},a=A(w/300),bogen=(f,z)=>{g.strokeStyle=f;g.beginPath();g.arc(c,y,R*1.34,A(0),z);g.stroke();};
+  g.lineCap='round';g.strokeStyle='#a7acb3';g.lineWidth=2;for(let t=0;t<11;t++) L(A(t),R*1.58,R*1.8);
+  g.lineWidth=b*.05;bogen('#0e0f10',A(10));if(w) bogen(GAINF,a);
+  const f=g.createRadialGradient(c-R*.3,y-R*.4,R*.1,c,y,R*1.1);f.addColorStop(0,'#767c83');f.addColorStop(1,'#3a3e43');g.save();g.shadowColor='#000b';g.shadowBlur=6;g.shadowOffsetY=3;g.fillStyle=f;g.beginPath();g.arc(c,y,R,0,7);g.fill();g.restore();
+  g.fillStyle=GAINF;g.beginPath();g.arc(c,y,R*.56,0,7);g.fill();g.strokeStyle='#0007';g.lineWidth=1;g.stroke();g.strokeStyle='#15171a';g.lineWidth=b*.085;L(a,R*.3,R*.9);g.strokeStyle='#fff';g.lineWidth=b*.036;L(a,R*.3,R*.9);
+  g.font='600 11px -apple-system,Helvetica,Arial,sans-serif';g.textBaseline='middle';g.fillStyle=p?'#ffd04a':'#a7acb3';const e=enden(i,p);g.textAlign='center';g.fillText(e[0],c-R*1.12,b-8);g.fillText(e[1],c+R*1.12,b-8);}
+class GainKnopf extends Knopf{constructor(e,i){super(e,3000,w=>({i,gs:w}),()=>gsoll()[i][0],()=>T('Sollwert für GAIN, Kanal {0}',i+1),uhr,0);this.i=i;this.p=0;this.weg=()=>300;this.schritt=25;this.gs=new Sender('/ansicht');this.lang='GAIN '+(i+1);}
+  sender(){return this.gs;}
+  bild(g,b){malGain(g,b,this.i,this.w,this.p);}}
+const gkn=Array.from({length:6},(_,i)=>{const z=mach('div','gk',$('gnl')),b=mach('b','',z),k=new GainKnopf(mach('div','knopf',z),i);k.tx=mach('span','wert',z);k.el.title=T('Doppeltipp: zurücksetzen');const t=taste(z,schub(i),()=>{if(S) stellAnsicht({i,p:gsoll()[i][1]?0:1});});return{z,b,k,t};});
+const mon=['A','B','C'].map(n=>{const z=mach('div','gk',$('mnl'));z.setAttribute('role','img');mach('b','',z).textContent=n;const c=mach('canvas','',z);return{z,n,c,t:mach('span','wert',z),alt:''};});
+function zeigMon(){$('mnl').hidden=$('mnm').hidden=!S.mon;$('mnf').hidden=!!S.mon;$('mnf').textContent=S.mon?'':S.fassung>=8?T('Der L-8 meldet die Stellung gerade nicht.'):T('Diese Anzeige braucht Version 1.48 auf dem L-8.');if(S.mon&&lade==='mon') mon.forEach((x,i)=>{const w=S.mon[i],m=flaeche(x.c),s=JSON.stringify([w,m]);if(!m||s===x.alt) return;x.alt=s;const t=Math.round(w/12.7)+'';x.t.textContent=t;x.z.setAttribute('aria-label','MONITOR OUT '+x.n+': '+T('{0} von 10',t));const [b,h]=m,g=stift(x.c,...m),c=b/2,y=h/2,R=Math.min(b,h)*.3,A=v=>Math.PI*(.75+1.5*v);g.lineCap='round';g.lineWidth=R*.2;g.strokeStyle='#0e0f10';g.beginPath();g.arc(c,y,R*1.34,A(0),A(1));g.stroke();if(w){g.strokeStyle=GAINF;g.beginPath();g.arc(c,y,R*1.34,A(0),A(w/127));g.stroke();}const f=g.createRadialGradient(c-R*.3,y-R*.4,R*.1,c,y,R*1.1);f.addColorStop(0,'#767c83');f.addColorStop(1,'#3a3e43');g.fillStyle=f;g.beginPath();g.arc(c,y,R,0,7);g.fill();g.fillStyle=GAINF;g.beginPath();g.arc(c,y,R*.56,0,7);g.fill();const a=A(w/127);for(const [k,d] of [['#15171a',.36],['#fff',.15]]){g.strokeStyle=k;g.lineWidth=R*d;g.beginPath();g.moveTo(c+Math.cos(a)*R*.3,y+Math.sin(a)*R*.3);g.lineTo(c+Math.cos(a)*R*.9,y+Math.sin(a)*R*.9);g.stroke();}});}
+function zeigGain(a){const da=!!a.gs;tb[TABS.findIndex(t=>t[0]==='gain')].hidden=!da;if(!da){if(lade==='gain') oeffne(null);return;}
+  gkn.forEach((x,i)=>{x.z.classList.toggle('fort',!!a.v[i]);x.b.textContent=(i+1)+(a.n[i]?' '+a.n[i]:'');const p=a.gs[i][1];x.t.setAttribute('aria-pressed',!!p);x.t.setAttribute('aria-label',schub(i)+' '+T('Kanal {0}',i+1));if(x.k.p!==p){x.k.p=p;x.k.schl='';x.k.male();}});}
+// After loading a scene: a list to work through on the mixer, tap to tick off
+function gainListe(g){const o=$('gnz'),l=o.lastChild,a=an();l.textContent='';(g?.some(([w,p])=>w||p)?g:[]).forEach(([w,p],i)=>{if(a.v[i]) return;const b=mach('button','gk',l);b.type='button';b.setAttribute('aria-pressed','false');mach('b','',b).textContent=(i+1)+(a.n[i]?' '+a.n[i]:'');const c=mach('canvas','',b);c.setAttribute('aria-hidden','true');mach('span','wert',b).textContent=uhr(w);const s=mach('small',p?'ja':'',b);s.textContent=schub(i)+' '+(p?T('an'):T('aus'));b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    c.mal=()=>{const m=flaeche(c);if(m) malGain(stift(c,...m),m[0],i,w,p);};});o.hidden=!l.children.length;l.querySelectorAll('canvas').forEach(c=>c.mal());}
+let anAlt='',absicht=new Set();try{absicht=new Set(JSON.parse(localStorage.getItem('l8absicht')||'[]'));}catch{}
+const merkAbsicht=()=>{try{localStorage.setItem('l8absicht',JSON.stringify([...absicht]));}catch{}};
+const schild=(e,i)=>{const n=an().n[i];e.textContent='';e.classList.toggle('nam',!!n);if(n){mach('small','',e).textContent=i+1;e.append(n);}else e.textContent=i+1;};
+function zeigAnsicht(){const kn=TABS.findIndex(t=>t[0]==='kanaele');tb[kn].hidden=!S.an;if(!S.an&&lade==='kanaele') oeffne(null);const a=an(),t=JSON.stringify(a);if(t===anAlt) return;anAlt=t;zeigGain(a);
+  const nrs=document.querySelectorAll('#kan .nr');PLATZ.forEach((_,i)=>{const w=!!a.v[i];for(const e of [$('kan').children[i],eqP[i].wa,kps[i].wa]) e.classList.toggle('fort',w);schild(nrs[i],i);schild(eqP[i].wa.querySelector('b'),i);schild(kps[i].wa.querySelector('b'),i);
+    const k=knz[i];if(document.activeElement!==k.e) k.e.value=a.n[i];k.b.textContent=w?T('Ausgeblendet'):T('Sichtbar');k.b.setAttribute('aria-pressed',w);k.b.setAttribute('aria-label',w?T('Kanal {0} einblenden',i+1):T('Kanal {0} ausblenden',i+1));if(!w){wach[i]={s:0,z:0,c:0};if(absicht.delete(i)|absicht.delete(i+8)) merkAbsicht();}});
+  const n=8-sichtbar();for(const id of ['kan','eqw','kpw']) $(id).style.gridTemplateColumns='repeat('+(8-n)+',minmax(0,1fr))';tb[kn].classList.toggle('merk',n>0);tb[kn].dataset.n=T('{0} aus',n);navb.dataset.n=n;navb.title=n?T('Kanäle')+': '+T('{0} aus',n):'';navb.classList.toggle('merk',n>0);$('kna').disabled=!n;
+  if(ek!=null&&a.v[ek]) eqAuf(a.v.indexOf(0));else if(ek!=null) $('eqt').textContent='EQ · '+kanal(ek);if(kk!=null&&a.v[kk]) kpAuf(a.v.indexOf(0));else if(kk!=null) $('kpt').textContent=T('Kompressor')+' · '+kanal(kk);zeigWarn();masse();}
+// Signal on a hidden channel: at the input after GAIN above -45 dB for about one second in total, so that a single hit is not enough. Also reported when the channel is muted.
+const WSCHW=-45,wach=Array.from({length:8},()=>({s:0,z:0,c:0}));let wZeit=0,finger=0,warnWer=null;
+for(const [t,d] of [['pointerdown',1],['pointerup',0],['pointercancel',0]]) document.addEventListener(t,()=>{finger=d;},true);
+function wache(ein){const t=performance.now(),dt=Math.min(.3,(t-wZeit)/1000);wZeit=t;an().v.forEach((v,i)=>{if(!v) return;const w=wach[i];if(ein[i]>WSCHW){w.s=Math.min(2,w.s+dt);}else w.s=Math.max(0,w.s-dt/3);if(w.s>=1) w.z=t;if(ein[i]>=-.25&&!digital(i)) w.c=t;});zeigWarn();}
+function zeigWarn(){const t=performance.now(),a=an(),da=i=>a.v[i]&&wach[i].z&&t-wach[i].z<10000,cl=i=>a.v[i]&&wach[i].c&&t-wach[i].c<10000,l=[...a.v.keys()],c=l.filter(cl),m=l.filter(da),k=tb[TABS.findIndex(x=>x[0]==='kanaele')];k.classList.toggle('rot',c.length>0);navb.classList.toggle('rot',c.length>0);
+  const cn=c.filter(i=>!absicht.has(i+8)),mn=m.filter(i=>!absicht.has(i)),wer=S&&S.an?cn.length?cn:mn:[],rot=wer.length>0&&cn.length>0,W=$('warn'),neu=JSON.stringify([wer,rot,wer.map(i=>a.n[i])]);if(neu===W.dataset.s||finger) return;W.dataset.s=neu;warnWer={wer,rot};const vor=W.hidden;W.hidden=!wer.length;
+  if(wer.length){const nm=wer.map(i=>(i+1)+(a.n[i]?' ('+a.n[i]+')':'')),l=nm.length>1?nm.slice(0,-1).join(', ')+' '+T('und')+' '+nm.at(-1):nm[0];W.querySelector('span').textContent=nm.length>1?rot?T('Die Kanäle {0} sind ausgeblendet und übersteuern.',l):T('Die Kanäle {0} sind ausgeblendet und bekommen Signal.',l):rot?T('Kanal {0} ist ausgeblendet und übersteuert.',l):T('Kanal {0} ist ausgeblendet und bekommt Signal.',l);}W.classList.toggle('rot',rot);if(vor!==W.hidden) masse();}
+{const [ein,abs]=$('warn').querySelectorAll('button');ein.onclick=async()=>{for(const i of warnWer?.wer||[]) await stellAnsicht({i,v:0});};abs.onclick=()=>{finger=0;for(const i of warnWer?.wer||[]) absicht.add(warnWer.rot?i+8:i);merkAbsicht();zeigWarn();};}
+// ---- Bypass for comparing. The Mac keeps the values, this only switches.
+const byE=i=>!!S?.by?.e[i],byK=i=>!!S?.by?.k[i],byKn={};let byWarte=false;
+async function stellBypass(art,i,an){if(byWarte) return;byWarte=true;const pa=paare({art,i,an}),nr=griffNr;try{const r=await fetch('/bypass',{method:'POST',headers:kopf(),body:JSON.stringify({art,i,an}),signal:AbortSignal.timeout(6000)});if(r.ok) notiere(pa,nr);else melde(T('Umschalten hat nicht geklappt. Bitte noch einmal tippen.'),null,5000);}catch{melde(T('Keine Antwort vom Mac.'),null,5000);}finally{byWarte=false;}}
+for(const [art,id] of [['e','eqt'],['k','kpt']]){const b=byKn[art]=mach('button','tk byp');b.type='button';b.textContent='Bypass';b.onclick=()=>{const i=art==='e'?ek:kk;if(S&&i!=null) stellBypass(art,i,(art==='e'?byE:byK)(i)?0:1);};const z=$(id).parentNode;z.insertBefore(b,z.querySelector('.tk'));}
+function zeigBypass(){PLATZ.forEach((p,i)=>{for(const e of [$('kan').children[i],eqP[i].wa]) e.classList.toggle('bye',byE(i));for(const e of [$('kan').children[i],kps[i].wa]) e.classList.toggle('byk',byK(i));});
+  for(const [art,i,an] of [['e',ek,byE(ek)],['k',kk,byK(kk)]]){const b=byKn[art];b.hidden=!S.by;if(i==null) continue;b.setAttribute('aria-pressed',an);const k=S.k[PLATZ[i]];b.disabled=!an&&(art==='e'?k.high===30&&k.mid===30&&k.low===30&&!k.lc&&!S.q?.[i].some(p=>p[0]):!S.komp?.[i][0]);}
+  $('kph2').textContent=byK(kk)?T('Bypass: Du hörst den Kanal ohne Kompressor. Die Werte bleiben gemerkt.'):T('Punkt seitlich ziehen: Schwelle. Doppeltipp setzt zurück.');if(byE(ek)) $('eqh').textContent=T('Bypass: Du hörst den Kanal ohne EQ und Low Cut. Die Werte bleiben gemerkt.');}
+const mt=MIXE.map((n,i)=>{const b=mach('button','',$('mixe'));b.type='button';b.textContent=n;b.onclick=()=>{mix=i;zeig();};return b;});
+function zeig(){mt.forEach((b,i)=>{b.classList.toggle('an',i===mix);b.setAttribute('aria-pressed',i===mix);});if(!S) return;
+  let zu=false;for(const [p,e] of sperren){const g=S.k[p].sperre===1;zu||=g;e.forEach(x=>{x.classList.toggle('zu',g);x.inert=g;});}
+  $('hinw').textContent=(!offen&&[0,1,2,3,4,5,6,7].some(i=>byE(i)||byK(i))?T('Bypass an:')+' '+[0,1,2,3,4,5,6,7].flatMap(i=>[byE(i)?'EQ '+(i+1):'',byK(i)?T('Kompressor')+' '+(i+1):'']).filter(Boolean).join(', ')+'. ':'')+(zu&&offen?T('Blasse EQs sind am Pult gesperrt.')+' ':'')+(S.schutz?S.q?T('Kompressoren und freie EQ-Punkte wegen hoher Rechenlast abgeschaltet, bitte weniger einschalten.'):T('Kompressoren wegen hoher Rechenlast abgeschaltet, bitte weniger einschalten.'):(S.komp?.some(k=>k[0])||S.q?.some(c=>c.some(p=>p[0])))&&S.last?.spitze>=80?T(S.q?'Tonberechnung zu {0} % ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren und freien EQ-Punkte ab.':'Tonberechnung zu {0} % ausgelastet. Ab etwa 88 % schaltet der L-8 alle Kompressoren ab.',S.last.spitze.toFixed(0)):'');
+  PLATZ.forEach((p,i)=>$('kan').children[i].classList.toggle('stumm',!!S.k[p].mute));
+  zeigAnsicht();alle.forEach(r=>r.neu());schalter.forEach(s=>s.neu());zeigMehr();zeigEq();eqKarten();zeigMon();zeigBypass();kurven();}
+// The L-8 measures after the fader in the mix that is selected on the mixer. For another mix the difference between the fader positions is added.
+function pegel([aus,ein]){if(!S) return;pegelF.forEach((r,i)=>{let v=aus[i],ca=false;const e=i<8?ein[i]:STILL;
+    if(i===9){if(S.pm) v=STILL;}else if(mix!==S.pm){const f=i<8?S.k[PLATZ[i]]:S.efx,z=FDB[f.f[mix]],a=FDB[f.f[S.pm]];if(z==null||f.mute) v=STILL;else if(a!=null) v=v>STILL?v+z-a:STILL;else if(i<8&&e>STILL){v=e+z;ca=true;}else v=STILL;}
+    r.zeigPegel(v,e>=-.25&&!digital(i),ca);});kpPegel(aus,ein);wache(ein);}
+// Channel 7: 0 LINE, 1 USB, 2 SOUND PAD. Channel 8: 0 LINE, 1 smartphone, 2 USB, 3 SOUND PAD. Digital sources reach 0 dB without clipping.
+const digital=i=>i===6?S.quelle?.[0]!==0:i===7?!(S.quelle?.[1]<2):false;
+const pegelAus=()=>pegelF.forEach(r=>{r.v=r.sp=STILL;r.st=0;r.zeigPegel(STILL,false,false);});
+const neuMalen=()=>{alle.forEach(r=>r.male());kurven();};
+// Sound view: always one column. In landscape name and value are next to the knob (flach), in portrait above and below (schmal).
+function masse(){const c=document.body.classList;c.toggle('hochk',($('eqa').clientWidth||$('kpa').clientWidth||999)<640);if($('kan').clientWidth){const b=$('kan').clientWidth/sichtbar()-10,h=$('pult').clientHeight-74,n=c.contains('kompda')?6:5,kh=Math.round(Math.max(46,Math.min(96,h*.13)));
+  const rest=h-kh-52,kd=c.contains('kompda')?32:0,neben=Math.min(b*.46,(rest-kd)/n-6),unter=Math.min(b,(rest-kd)/n-42),fl=b>=78&&unter<neben+16,st=document.body.style;
+  c.toggle('flach',fl);c.toggle('schmal',!fl);st.setProperty('--kh',kh+'px');st.setProperty('--kb',Math.floor(b-8)+'px');st.setProperty('--kn',Math.round(Math.max(fl?30:34,Math.min(84,fl?neben:unter)))+'px');}neuMalen();}
+new ResizeObserver(masse).observe($('eqa'));new ResizeObserver(masse).observe($('kpa'));new ResizeObserver(malSpek).observe($('eqg'));new ResizeObserver(masse).observe($('kan'));new ResizeObserver(masse).observe($('pult'));
+// Show and hide the sound controls: when hidden all faders are large. Every device remembers its state.
+let offen=false;try{offen=localStorage.getItem('l8klang')==='1';}catch{}
+function klappe(){if(!offen&&ek!=null) eqAuf(null);if(!offen&&kk!=null) kpAuf(null);document.body.classList.toggle('offen',offen);$('klang').setAttribute('aria-expanded',offen);$('klang').querySelector('span').textContent=offen?T('Zurück zu den Fadern'):T('Klang zeigen');zeig();masse();}
+$('klang').onclick=()=>{offen=!offen;try{localStorage.setItem('l8klang',offen?'1':'0');}catch{}klappe();let k=false;try{k=!localStorage.getItem('l8doppel');}catch{}if(offen&&k) melde(T('Doppeltipp auf einen Regler setzt ihn zurück.'),null,6000);};klappe();
+const status=(t,gut)=>{$('zust').textContent=t;$('zust').className=gut?'gut':'';$('pult').classList.toggle('aus',!gut);$('lade').classList.toggle('aus',!gut);if(!gut){S=null;zeigVerlauf();pegelAus();melde('');}};
+const schlaf=ms=>new Promise(r=>setTimeout(r,ms));let hier=null,weiter=null;
+function frageCode(t){$('anm').hidden=false;$('cf').textContent=t;$('code').value='';$('code').focus();return new Promise(r=>weiter=r);}
+$('anm').querySelector('form').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim();if(!/^\d{6}$/.test(c)){$('cf').textContent=T('Der Code hat sechs Ziffern.');return;}code=c;$('anm').hidden=true;weiter?.();};
+async function los(){try{const r=await fetch('/hier');if(r.ok){hier=await r.json();code=hier.code;if(hier.adressen.length) $('tabl').hidden=false;}}catch{}
+  if(!code) await frageCode('');
+  for(;;){const ab=new AbortController();let uhr;const wach=()=>{clearTimeout(uhr);uhr=setTimeout(()=>ab.abort(),12000);};
+    try{wach();const r=await fetch('/stand',{headers:kopf(),signal:ab.signal,cache:'no-store'});
+      if(r.status===401){clearTimeout(uhr);await frageCode(T('Der Code stimmt nicht.'));continue;}if(r.status===429){status(T('Zu viele falsche Codes. Bitte eine Minute warten.'));clearTimeout(uhr);await schlaf(15000);continue;}if(!r.ok) throw 0;
+      if(!hier) try{localStorage.setItem('l8code',code);}catch{}
+      const l=r.body.getReader(),d=new TextDecoder();let p='';for(;;){const {value,done}=await l.read();if(done) break;wach();p+=d.decode(value,{stream:true});let i,z=null;while((i=p.indexOf('\n'))>=0){if(i){const q=p.slice(0,i);if(q.startsWith('{"p"')) pegel(JSON.parse(q).p);else z=q;}p=p.slice(i+1);}
+        if(z){const n=JSON.parse(z);if(n.ok){S=n;status(T('Verbunden'),true);zeig();if($('rueck').disabled&&$('vor').disabled) zeigVerlauf();if(wieder){const [e,k,l,x]=wieder;wieder=null;mix=x||0;if(l) oeffne(l);if(e!=null) eqAuf(e);else if(k!=null&&S.komp) kpAuf(k);else zeig();}}else status(T(n.grund));}}}
+    catch{}clearTimeout(uhr);status(T('Keine Verbindung zum Mac. Neuer Versuch …'));await schlaf(1000);}}
+// QR code, version 3 with error correction M (up to 42 characters), calculated here in the browser
+function qr(t){const N=29,d=new TextEncoder().encode(t);if(d.length>42) throw Error('zu lang');const b=[];const p=(v,n)=>{while(n--) b.push(v>>n&1);};p(4,4);p(d.length,8);d.forEach(x=>p(x,8));p(0,Math.min(4,352-b.length));while(b.length%8) b.push(0);
+  const w=[];for(let i=0;i<b.length;i+=8) w.push(parseInt(b.slice(i,i+8).join(''),2));for(let i=0;w.length<44;i++) w.push(i%2?17:236);
+  const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255) x^=285;}const mul=(a,c)=>a&&c?E[(L[a]+L[c])%255]:0;let g=[1];for(let i=0;i<26;i++){const h=[...g,0];g.forEach((c,j)=>h[j+1]^=mul(c,E[i]));g=h;}
+  const r=[...w,...Array(26).fill(0)];for(let i=0;i<44;i++){const f=r[i];if(f) for(let j=1;j<27;j++) r[i+j]^=mul(g[j],f);}const all=[...w,...r.slice(44)];
+  const m=Array.from({length:N},()=>Array(N).fill(null)),fest=(y,x,v)=>{if(y>=0&&x>=0&&y<N&&x<N) m[y][x]=v?3:2;};
+  for(const [Y,X] of [[3,3],[3,N-4],[N-4,3]]) for(let y=-4;y<=4;y++) for(let x=-4;x<=4;x++){const e=Math.max(Math.abs(y),Math.abs(x));fest(Y+y,X+x,e!==2&&e!==4);}
+  for(let y=-2;y<=2;y++) for(let x=-2;x<=2;x++) fest(22+y,22+x,Math.max(Math.abs(y),Math.abs(x))!==1);
+  for(let i=8;i<N-8;i++){fest(6,i,i%2===0);fest(i,6,i%2===0);}fest(N-8,8,1);
+  let k=0;const FM=0b101010000010010; // level M, mask 0
+  const fb=i=>FM>>i&1;for(let i=0;i<=5;i++) fest(i,8,fb(i));fest(7,8,fb(6));fest(8,8,fb(7));fest(8,7,fb(8));for(let i=9;i<15;i++) fest(8,14-i,fb(i));for(let i=0;i<8;i++) fest(8,N-1-i,fb(i));for(let i=8;i<15;i++) fest(N-15+i,8,fb(i));
+  let hoch=true;for(let x=N-1;x>0;x-=2){if(x===6) x--;for(let i=0;i<N;i++){const y=hoch?N-1-i:i;for(const c of [x,x-1]) if(m[y][c]===null){const v=k<560?all[k>>3]>>(7-(k&7))&1:0;k++;m[y][c]=v^((y+c)%2===0?1:0);}}hoch=!hoch;}
+  let s='';m.forEach((z,y)=>z.forEach((v,x)=>{if(v&1) s+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';}));return '<svg viewBox="0 0 37 37" role="img" aria-label="'+T('QR-Code zum Verbinden')+'" shape-rendering="crispEdges"><path d="'+s+'" fill="#000"/></svg>';}
+$('tabl').onclick=()=>{$('qrs').innerHTML='';for(const a of hier.adressen){const f=mach('figure','',$('qrs'));f.innerHTML=qr(a+'/#'+hier.code);if(hier.adressen.length>1) mach('figcaption','',f).textContent=a;}$('adr').textContent=hier.adressen.join('  '+T('oder')+'  ');$('cz').textContent=hier.code;$('info').hidden=false;$('iz').focus();};$('iz').onclick=()=>$('info').hidden=true;
+// Keep the screen on where the browser allows it
+const wachlicht=()=>navigator.wakeLock?.request('screen').catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden) wachlicht();});document.addEventListener('pointerdown',wachlicht,{once:true});
+document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT') e.preventDefault();});oeffne(null);zeig();los();
+</script></body></html>

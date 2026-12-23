@@ -1,0 +1,2 @@
+{ "identifier": "android", "description": "Scan the QR code, only on the start page", "local": true, "windows": ["main"], "platforms": ["android"],
+  "permissions": ["l8scanner:allow-scannen"] }

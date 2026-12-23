@@ -1,0 +1,4 @@
+# Lets the person logged in at this computer talk to a Zoom L-8 over USB without root.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1686", ATTR{product}=="L-8", TAG+="uaccess"
+# Computer without a desktop, or only reached over SSH: remove the # in the next line and put your user into the group plugdev.
+# SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1686", ATTR{product}=="L-8", GROUP="plugdev", MODE="0660"

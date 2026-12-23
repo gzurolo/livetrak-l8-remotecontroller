@@ -1,0 +1,21 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;display:flex;background:#141517;color:#eceef0;font:500 17px/1.45 -apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{margin:auto;width:100%;max-width:460px}
+h1{display:flex;align-items:center;font-size:28px;margin:0 0 20px}h1 img{width:44px;height:44px;margin-right:12px}
+#lage{display:flex;margin:0 0 20px;min-height:52px}#lage p{margin:4px 0 0;color:#a7acb3}#lage strong{font-size:19px}
+#lage.fehler strong{color:#ff8a80}
+#dreht{flex:none;margin-right:14px;width:22px;height:22px;margin-top:3px;border-radius:50%;border:3px solid #4b4f55;border-top-color:#58b6ff;animation:d 1s linear infinite}
+@keyframes d{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#dreht{animation-duration:4s}}
+button{display:block;width:100%;min-height:54px;margin:0 0 12px;padding:10px 16px;border-radius:12px;border:1px solid #4b4f55;background:#26282b;color:#eceef0;font:inherit}
+button.haupt{background:#58b6ff;border-color:#58b6ff;color:#0d0e0f;font-weight:700}
+button:active{filter:brightness(.85)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+form{border-top:1px solid #4b4f55;margin-top:8px;padding-top:18px}
+label{display:block;margin:0 0 14px}label span{display:block;margin:0 0 6px}
+input{width:100%;height:52px;padding:0 14px;border-radius:12px;border:1px solid #6b7078;background:#0d0e0f;color:#eceef0;font:inherit;-webkit-user-select:text;user-select:text}
+input::placeholder{color:#7d838b}#hilfe{color:#a7acb3;font-size:15px;margin:0 0 16px}
+#version{color:#7d838b;font-size:13px;text-align:center;margin:20px 0 0}
+@media(max-height:480px){h1{font-size:22px;margin-bottom:12px}h1 img{width:32px;height:32px}#lage{margin-bottom:12px}}
+@media(max-width:340px){body{font-size:16px;padding-left:14px;padding-right:14px}}

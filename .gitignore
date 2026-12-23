@@ -1,0 +1,20 @@
+# Never publish: anything read from a mixer or built from it
+DUMPFLASH*
+*.BIN
+l8-firmware-out/
+firmware/src/build/
+firmware/tests/work/
+# Created while running, contains access code, names and scenes
+remote/l8usb
+remote/l8ton
+remote/zugangscode.txt
+remote/szenen*.json
+remote/ansicht.json
+remote/bypass.json
+*.neu
+# Python, macOS
+__pycache__/
+.DS_Store
+remote/linux/l8usb-linux
+remote/linux/l8ton-linux
+remote/linux/build-spectrum.log

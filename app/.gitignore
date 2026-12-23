@@ -1,0 +1,8 @@
+.tools/
+node_modules/
+signing/
+dist/
+test/bilder/
+src-tauri/target/
+src-tauri/gen/schemas/
+.DS_Store

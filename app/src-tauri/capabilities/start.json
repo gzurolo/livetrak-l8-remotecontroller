@@ -1,0 +1,2 @@
+{ "identifier": "start", "description": "Only our own start page, no permissions for the website", "local": true, "windows": ["main"],
+  "permissions": ["allow-lage", "allow-verbinde", "allow-automatisch"] }

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">L-8</string>
+    <string name="main_activity_title" translatable="false">L-8</string>
+    <string name="verlassen_frage">Leave the mixer?</string>
+    <string name="verlassen_text">You will return to the app’s start page. Nothing changes on the mixer.</string>
+    <string name="verlassen_ja">Leave</string>
+    <string name="verlassen_nein">Stay</string>
+    <string name="scan_hinweis">Point the camera at the QR code on the Mac</string>
+</resources>

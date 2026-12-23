@@ -1,0 +1,7 @@
+<resources>
+    <string name="verlassen_frage">Mischpult verlassen?</string>
+    <string name="verlassen_text">Du kommst zur Startseite der App zurück. Am Mischpult ändert sich nichts.</string>
+    <string name="verlassen_ja">Verlassen</string>
+    <string name="verlassen_nein">Bleiben</string>
+    <string name="scan_hinweis">Halte die Kamera auf den QR-Code am Mac</string>
+</resources>

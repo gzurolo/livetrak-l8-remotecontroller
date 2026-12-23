@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.l8_app" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/grund</item>
+    </style>
+    <color name="grund">#FF141517</color>
+</resources>

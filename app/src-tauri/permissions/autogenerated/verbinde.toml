@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-verbinde"
+description = "Enables the verbinde command without any pre-configured scope."
+commands.allow = ["verbinde"]
+
+[[permission]]
+identifier = "deny-verbinde"
+description = "Denies the verbinde command without any pre-configured scope."
+commands.deny = ["verbinde"]

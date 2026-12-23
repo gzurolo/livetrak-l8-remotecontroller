@@ -4,7 +4,9 @@ Unofficial custom firmware and a browser-based remote control for the Zoom LiveT
 
 ![Demo: faders, EQ, compressor and scenes](docs/demo.gif)
 
-[Short Video](docs/demo.mp4)
+[Short Video](https://github.com/user-attachments/assets/6af7f7fc-1a9e-483f-9430-21bce79577f4)
+
+
 
 *Pictures and video show a simulated mixer with made-up channels. The sound in the video is simulated too and was not recorded from an L-8: EQ and compressor follow the same formulas as this project, the reverb is only an imitation. Music and voice are computer-generated.*
 

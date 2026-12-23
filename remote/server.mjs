@@ -68,7 +68,7 @@ const inDb=x=>x<1?STILL:Math.max(STILL,Math.min(0,Math.round(200*Math.log10(x/21
 async function pegelrunde(){for(;;){if(!zuhoerer.size||!stand.ok){pText='';await pause(150);continue;}const t0=Date.now();
   try{const b=await lies(PEGEL,96),h=b.toString('hex'),t=Date.now();if(h!==pAlt){pAlt=h;pZeit=t;}
     const fest=t-pZeit>600,w=i=>fest?0:b.readUInt32LE(4*i),m=l=>inDb(Math.max(...l.map(w))); // unchanged values mean that the L-8 is not measuring right now
-    const z=JSON.stringify({p:[PAAR.map(m),PAAR.slice(0,8).map(l=>m(l.map(i=>i+14)))]});if(z!==pText){pText=z;for(const r of zuhoerer) if(r.writableLength<2048) r.write(z+'\n');}}
+    const z=JSON.stringify({p:[PAAR.map(m),PAAR.slice(0,8).map(l=>m(l.map(i=>i+14))),[10,11,12,13].map(i=>m([i]))]});if(z!==pText){pText=z;for(const r of zuhoerer) if(r.writableLength<2048) r.write(z+'\n');}}
   catch{await pause(300);}await pause(Math.max(8,45-(Date.now()-t0)));}}
 pegelrunde();
 setInterval(()=>{for(const r of zuhoerer) schreib(r,'\n');},5000).unref();

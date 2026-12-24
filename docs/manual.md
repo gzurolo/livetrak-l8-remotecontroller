@@ -54,7 +54,7 @@ The compressor and the free EQ points were made together with Claude and are **n
 
 Three more things to know:
 
-- **They are not always off after switching on.** A mixer that never used them starts with both off. From then on, the settings are stored with the mixer's scenes and projects, so loading such a scene or project, also when the mixer starts, can switch them on again. Scenes from before version 1.50 load with both off.
+- **They are not always off after switching on.** A mixer that never used them starts with both off. From then on, the settings are stored with the mixer's scenes and projects, so loading such a scene or project, also when the mixer starts, can switch them on again. Scenes from before the custom firmware load with both off.
 - **The adjustable EQ frequencies work differently.** They are not an extra stage, they change the settings of the L-8's own EQ and Low Cut. At their standard values, the filters are calculated exactly as in the original firmware.
 - **A few small additions always run.** The firmware measures its processor load. If the audio processing takes too long several times in a row, it switches all compressors and free EQ points off. This does not touch the audio.
 
@@ -154,7 +154,7 @@ The compressor sits after the EQ. It affects the outputs, the headphones and the
 **Menu > Scenes**
 
 - **On the Mac:** enter a name and tap **Save**. Tapping a name loads the scene at once. **Back to the state before loading** undoes that. The button with the three dots overwrites, renames, moves or deletes. The scenes are stored in `remote/szenen.json`, so back that file up now and then.
-- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, names, colours and [gain targets](#gain-targets-hi-z-and-26-db). Up to version 1.49 these added values were lost when the mixer was switched off or a project was loaded. Scenes stored with those versions load without them. This is still new, so keep important scenes on the Mac too.
+- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, names, colours and [gain targets](#gain-targets-hi-z-and-26-db). This is still new, so keep important scenes on the Mac too.
 
 Loading a scene can change levels suddenly. The page doesn't ask first.
 
@@ -171,7 +171,7 @@ Loading a scene can change levels suddenly. The page doesn't ask first.
 3. Save a scene, on the Mac or in the L-8. The targets are saved with it.
 4. When you load that scene later, from the page or at the mixer, the page lists what to set at the mixer. Set it and tap each entry to tick it off. If you load a scene at the mixer whose targets are the same as the present ones, no list appears.
 
-The targets are only a note. Moving them changes nothing in the sound. They are saved in scenes on the Mac and, from version 1.50 on, also in the mixer's own scenes.
+The targets are only a note. Moving them changes nothing in the sound. They are saved in scenes on the Mac and also in the mixer's own scenes.
 
 ## Headphone knobs A to C
 

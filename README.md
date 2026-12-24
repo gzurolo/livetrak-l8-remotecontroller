@@ -124,16 +124,6 @@ If the tool refuses your dump, stop there. Your mixer has another version, and t
 
 Keep the Terminal window open while you use the remote. Everything else is in the [user manual](docs/manual.md).
 
-### Updating from an earlier version of this project
-
-> [!IMPORTANT]
-> Up to version 1.49, the mixer lost the added values in its seven internal scenes whenever it was switched off or a project was loaded: compressor, EQ frequencies, free points, names and colours. Version 1.50 fixes this. It also uses a new format, so **the added values in scenes made with an earlier version can't be read any more**. Faders, mutes, pan, the normal EQ and scenes saved on the Mac are not affected.
-
-1. Load the internal scenes you want to keep while the mixer still has their added values, and save them on the Mac.
-2. Stop the remote and download the project again. If you unpack it into a new folder, copy `szenen.json` and `ansicht.json` from the old `remote` folder into the new one, they hold your scenes and channel names. Start the new remote and reload the page on the tablet. An old remote doesn't understand the new format. The new one also works with 1.49.
-3. Build the firmware as in step 3 of the installation. Use your **first dump with the original 1.30** for this. The tool refuses a dump from a mixer that already runs custom firmware.
-4. Flash it as in step 4. The display then shows your present version in front, for example `1.49 -> 1.50`.
-
 ### Going back to the original
 
 Flash `original-1.30/L8MAIN.BIN` in the same way. The display shows `1.50 -> 1.30`, and `FLASH CHECK` shows `Cksm 1F21` afterwards.

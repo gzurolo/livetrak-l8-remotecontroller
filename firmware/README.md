@@ -7,10 +7,10 @@ How to back up your mixer, build and flash is described in the [main README](../
 [`l8patch.py`](l8patch.py) needs only Python 3. It takes the flash dump of your own mixer and:
 
 1. checks that the whole dump matches the one tested version (SHA-256, no override)
-2. takes the main program out of it and applies [`patch-1.49.json`](patch-1.49.json)
+2. takes the main program out of it and applies [`patch-1.50.json`](patch-1.50.json)
 3. checks that both results are exactly the files that were tested, and only then writes them
 
-The patch contains 11,392 bytes of our own code and data with the addresses where they go, the new targets of three jumps, five table entries and the version number. It contains nothing copied from the original program. The code sits in routines of the original program that are never called, and in padding. The boot part is never changed and never written.
+The patch contains 10,176 bytes of our own code and data with the addresses where they go, the new targets of five jumps, five table entries and the version number. It contains nothing copied from the original program. The code sits in routines of the original program that are never called, and in padding. The boot part is never changed and never written.
 
 ## Files
 
@@ -19,14 +19,14 @@ The patch contains 11,392 bytes of our own code and data with the addresses wher
 | `src/h.s` | USB commands, their execution in the main task, scene upload, timing |
 | `src/komp.py` | generates `komp.s`: compressor and overload protection |
 | `src/plan.py`, `src/schleife.json`, `src/peq.py` | schedule the inner loop and generate `peq.s`: free EQ points |
-| `src/neu.s` | EQ frequencies, Low Cut, compressor values in scenes |
+| `src/neu.s` | EQ frequencies, Low Cut, loading scenes |
 | `src/acht.s` | version 1.48: free EQ points, knee, names |
-| `src/fein.s` | version 1.49: fine values for EQ and compressor |
+| `src/feld.s` | version 1.50: packed added values in the scenes, their commands, compressor values |
 | `src/symbols.ld` | addresses in the original program that our code calls, names are ours |
-| `src/make_patch.py` | turns the built code into `patch-1.49.json` |
+| `src/make_patch.py` | turns the built code into `patch-1.50.json` |
 | `tests/` | simulator and tests |
 
-Labels are German. The most frequent ones: `platz` slot, `kanal` channel, `wert` value, `lesen` read, `senden` send, `ablehnen` reject, `fertig` done, `naechster` next, `sprung` jump table, `grenzen` limits, `ablage` buffer, `szene` scene, `leerlauf` idle, `haken` hook, `bruecke` bridge, `schutz` protection, `kstelle` set compressor, `punkt` point, `guete` Q, `worte` extra values.
+Labels are German. The most frequent ones: `platz` slot, `kanal` channel, `wert` value, `lesen` read, `senden` send, `ablehnen` reject, `fertig` done, `naechster` next, `sprung` jump table, `grenzen` limits, `ablage` buffer, `szene` scene, `leerlauf` idle, `haken` hook, `bruecke` bridge, `schutz` protection, `ksetz` set compressor, `punkt` point, `guete` Q, `worte` extra values.
 
 ## Building the patch from source
 
@@ -42,7 +42,7 @@ Then, with the prefix of your tools:
 TIC6X=/opt/tic6x/bin/tic6x-elf- ./src/build.sh
 ```
 
-This needs no file from Zoom and writes the same `patch-1.49.json` again. If you change the code, `l8patch.py` will refuse the result because it only accepts the tested file. That is intended. Whoever changes the checks should know how to recover a mixer.
+This needs no file from Zoom and writes the same `patch-1.50.json` again. If you change the code, `l8patch.py` will refuse the result because it only accepts the tested file. That is intended. Whoever changes the checks should know how to recover a mixer.
 
 ## Tests
 
@@ -91,13 +91,35 @@ Block numbers 0 to 3F are the memory from C0400000 in steps of 64 KB, 41 is C081
 | 12 | effect value | control 0-1 | high bits | low 7 bits |
 | 13 | load internal scene | | | 0-6 |
 | 14, 15 | upload scene words, apply | number | high bits | low 7 bits |
-| 16 | compressor | channel 0-7 | 0 on, 1 threshold, 2 ratio, 3 makeup, 4 attack, 5 release | step |
-| 18 | EQ frequency | channel 0-7 | 0 Low Cut, 1 low, 2 mid, 3 high, 4 Q of mid | step, 0 = standard |
-| 19 | free EQ point | channel 0-7 | 4 × point + (0 on, 1 frequency, 2 gain, 3 Q) | step |
 | 20 | byte of the names | number 0-127 | high 4 bits | low 4 bits |
-| 21 | knee | channel 0-7 | | 0-12 dB |
-| 22 | EQ frequency in Hz | channel + 8 × (0 Low Cut, 1 low, 2 mid, 3 high, 4-6 free point) | high bits | low 7 bits, 20-20479 together |
-| 23 | EQ gain in 0.1 dB | channel + 8 × (0 high, 1 mid, 2 low, 3-5 free point) | high bits | low 7 bits, 0-300 together, 150 = 0 dB |
-| 24 | compressor, fine | channel + 8 × (2 ratio, 3 makeup, 4 attack, 5 release) | step | fine value |
+| 23 | EQ gain in 0.1 dB | channel + 8 × (0 high, 1 mid, 2 low) | high bits | low 7 bits, 0-300 together, 150 = 0 dB |
+| 24 | field of the added values | channel 0-7 + 8 × field | high bits | low 7 bits |
 
-Frequency steps are 20 Hz × 2^((n−1)/12), Q steps 0.2 × 2^((n−1)/12). The coarse commands 6, 16, 18 and 19 delete the fine value that belongs to them.
+Commands 16 to 19, 21 and 22 belonged to earlier versions and do nothing any more. Command 6 deletes the tenths of its band.
+
+Fields for command 24:
+
+| Field | Meaning | Value |
+|---|---|---|
+| 0 | compressor ratio | tenths, 10-200, 201 = limiter |
+| 1 | makeup | 0.1 dB, 0-120 |
+| 2 | attack | 0.1 ms, 5-1000 |
+| 3 | threshold | 0-50 for 0 to −50 dB |
+| 4 | release | ms, 30-2000 |
+| 5 | knee | dB + 1, 0 = standard |
+| 6 | compressor on | 0-1 |
+| 7, 8, 9, 10 | frequency of Low Cut, low, mid, high | Hz, 20-20479, 0 = standard |
+| 11 | Q of mid | step 1-80, 0 = standard |
+| 12, 16, 20 | frequency of free points 1 to 3 | Hz |
+| 13, 17, 21 | point on | 0-1 |
+| 14, 18, 22 | gain of the point | 0.1 dB, 0-300, 150 = 0 dB |
+| 15, 19, 23 | Q of the point | step 1-80 |
+| 24 | gain target, only a note for the website | tenths of a degree in bits 0-11, bit 12 Hi-Z or −26 dB, bit 13 present |
+
+Q steps are 0.2 × 2^((n−1)/12).
+
+## Where the added values are stored
+
+A scene in the mixer has 1,380 bytes. The original firmware uses 868 and fills the other 512 with zeros. Our values go there: 48 bytes for each of the 8 channels and a mark of 4 bytes at the end, 124 bytes are free. If the mark is missing, the whole area counts as empty. The exact layout is at the top of [`src/feld.s`](src/feld.s).
+
+The original firmware clears these 512 bytes at every start and whenever a project is loaded. From version 1.50 on, two of its calls go to our own check instead, which keeps values that carry the mark. Before that, the added values in the internal scenes were lost.

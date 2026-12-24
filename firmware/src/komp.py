@@ -89,14 +89,6 @@ w('\tnop 4')
 w('kzurueck:')
 konst('b4','0x80005480',2)
 w('\tb .S2 b4','\tor .L2X 0,a9,b4','\tadd .L2X b9,a10,b31','\tnop 3')
-# ---- op 16: slot = channel 0-7, extra 0 on/off, 1 threshold 0..-50 dB, 2 ratio, 3 makeup 0..12 dB, 4 attack, 5 release (16 steps each, table kzeit)
-w('\t.section .kstell,"ax"','\t.globl kstelle','kstelle:','\tmvkl .S1 kgrenz,a3','\tmvkh .S1 kgrenz,a3','\tldbu .D1T1 *+a3[a12],a5')
-w('\tmvkl .S1 kstand,a7','\tmvkh .S1 kstand,a7','\tmvk .S1 36,a6','\tmpy .M1 a11,a6,a6','\tcmpltu .L1 a13,a5,a1','\t[!a1] b .S2 b3','\tadd .L1 a7,a6,a7','\tmvkl .S1 kwerte,a8','\tmvkh .S1 kwerte,a8','\tcmpltu .L1 3,a12,a2','\tcmpeq .L1 0,a12,a1')
-w('\t[a2] mvk .S1 7,a6','\t[a2] b .S1 ktempo','\tintsp .L1 a13,a9','\tldw .D1T1 *+a8[a12],a5','\tcmpeq .L1 2,a12,a2','\tnop 3')
-w('\tmpysp .M1 a9,a5,a5','\taddaw .D1 a8,a13,a4','\tldw .D1T1 *+a4(24),a4','\tnop 4','\t[a2] mv .L1 a4,a5','\t[a1] mv .L1 a13,a5')
-w('\tb .S1 kmelde','\tstw .D1T1 a5,*+a7[a12]','\tnop 4')
-w('\t.section .kstell2,"ax"','ktempo:','\tmvkl .S1 kzeit,a4','\tmvkh .S1 kzeit,a4','\tshl .S1 a12,4,a5','\tadd .L1 a5,a13,a5','\tldw .D1T1 *+a4[a5],a5','\tadd .L1 3,a12,a6','\tnop 3','\tstw .D1T1 a5,*+a7[a6]')
-w('kmelde:','\tmvkl .S1 kaktiv,a3','\tmvkh .S1 kaktiv,a3','\tmvk .S1 1,a5','\tmv .L1 a12,a1','\t[!a1] stw .D1T1 a5,*+a3(0)','\tmvk .S1 0,a5','\t[a1] b .S2 b3','\tnop 5','\tmv .L1 a13,a1','\t[a1] stw .D1T1 a5,*+a3(8)','\tb .S2 b3','\tnop 5')
 # ---- protection: audio block takes longer than 7/8 of its time; four times in quick succession -> all compressors off
 w('\t.section .schutz,"ax"','\t.globl schutz','schutz:','\tmvkl .S1 kaktiv,a5','\tmvkh .S1 kaktiv,a5','\tldw .D1T1 *+a5(0),a1','\tldw .D1T1 *+a5(4),a6','\tldw .D1T1 *+a3(4),a7','\tshl .S1 a4,3,a8','\tnop 3',
  '\tshl .S1 a7,3,a9','\tsub .L1 a9,a7,a9','\tcmpgtu .L1 a8,a9,a2','\tand .L1 a1,a2,a2','\tmv .L1 a6,a1','\t[a1] add .L1 -1,a6,a6','\t[a2] addk .S1 256,a6','\tmvk .S1 768,a0','\tcmpgtu .L1 a6,a0,a1','\t[a1] mvk .S1 0,a6','\tstw .D1T1 a6,*+a5(4)')
@@ -106,10 +98,6 @@ w('kende:','\tmvkl .S2 0x80008f20,b5','\tmvkh .S2 0x80008f20,b5','\tb .S2 b5','\
 # ---- data
 w('\t.section .kdaten,"a"','\t.align 2','\t.globl kaktiv','\t.globl kstand','kkonst:\t.word '+','.join(F(x) for x in KN),'kaktiv:\t.word 0,0,0,0   ; active, protection counter, protection has switched off','kstand:')
 ms=lambda t:1-math.exp(-8/48000/(t/1000))
-AT=[.5,1,1.5,2,3,4,5,7,10,15,20,30,40,60,80,100]; RL=[30,40,60,80,110,145,180,220,300,440,600,800,1000,1300,1600,2000]; LG=20*math.log10(2)
+LG=20*math.log10(2)
 for c in range(8): w('\t.word 0,'+','.join(F(x) for x in (-20/LG,.75,0,0,0,1.0,ms(10),ms(180))))
-w('\t.section .kwert,"a"','\t.align 2','kwerte:','\t.word 0,%s,0,%s,0,0'%(F(-1/LG),F(.5/LG)))
-RATIO=[1.5,2,3,4,6,10,20,1000]
-w('\t.word '+','.join(F(1-1/x) for x in RATIO),'kgrenz:\t.byte 2,51,8,25,16,16,0,0')
-w('\t.section .kzeit,"a"','\t.align 2','kzeit0:','\t.word '+','.join(F(ms(x)) for x in AT),'\t.word '+','.join(F(ms(x)) for x in RL),'kzeit = kzeit0-256')
 open('komp.s','w').write('\n'.join(o)+'\n')

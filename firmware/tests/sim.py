@@ -10,9 +10,13 @@ for i,(a,t) in enumerate(S): P[a]=[t,None]
 for i,(a,t) in enumerate(S[:-1]): P[a][1]=S[i+1][0]
 E0,E1=0xc04ba7c0,0xc04bac00
 open('code.bin','wb').write(raw[0x10990:0x10990+0xcf6a0])
-NEU=(0xc046a7a0,0xc046a7a0+os.path.getsize('neu.bin'))
-T2=(0xc04811e0,int([l for l in subprocess.run([OBJDUMP,'-t','h.elf'],capture_output=True,text=True).stdout.split('\n') if l.endswith(' halbton')][0].split()[0],16))
-OWN=[(0xc04ba7c0,0xc04baba0),(0xc04e2100,0xc04e21a0),(0xc04a4560,0xc04a4600),(0xc04a9080,0xc04a9140),(0xc0484c00,0xc0484cac),(0xc044d1e0,0xc044d300),(0xc044d300,0xc044d3a0),(0xc044ce00,0xc044cee0),(0xc04b2340,0xc04b2480),(0xc04dc3e0,0xc04dc740),(0xc04a26c0,0xc04a2740),(0xc049cb20,0xc049cb80),(0xc049ca80,0xc049cb20),NEU,T2]+[(a,a+os.path.getsize(n+'.bin')) for n,a in dict(peq=0xc04c6a60,pvier=0xc04c6cc0,psetz=0xc0471740,pzwei=0xc04bb700,pdrei=0xc04502a0,fein=0xc044bba0,fein2=0xc04e1d60,fein4=0xc04d0220).items()]
+PL={}
+for l in open('h.ld'):
+    m=re.match(r' \.(\w+) (0xc0\w+) :',l)
+    if m: PL[m[1]]=int(m[2],16)
+SY=dict((l.split()[-1],int(l.split()[0],16)) for l in subprocess.run([OBJDUMP,'-t','h.elf'],capture_output=True,text=True).stdout.split('\n') if re.match('[0-9a-f]{8} ',l))
+OWN=[(a,SY['halbton'] if n=='text2' else a+os.path.getsize(n+'.bin')) for n,a in PL.items() if n not in('tab','kdaten','pdaten','prec','feind')]
+NEU=(PL['neu'],0)
 PEQ=(0xc04c6a60,0xc04c6cc0)
 for O0,O1 in OWN:
     o=subprocess.run([OBJDUMP,'-z','-D','-b','binary','-m','tic6x','-EL','--adjust-vma=0xc043d140','--start-address=%d'%O0,'--stop-address=%d'%O1,'code.bin'],capture_output=True,text=True).stdout
@@ -22,6 +26,8 @@ for O0,O1 in OWN:
         assert 'undefined' not in l and ('||' not in l or O0==PEQ[0]) and 'fetch packet' not in l,l
         m=re.match(r'\s*(c0[0-9a-f]{6}):\t([0-9a-f]{8})\s*\t(.*)',l)
         if m: P[int(m[1],16)]=[m[3].strip(),int(m[1],16)+4]
+for _,O1 in OWN:   # '||' comes from the instruction before it, which is now our own code without the parallel bit
+    if O1 in P and P[O1][0].startswith('|| '): P[O1][0]=P[O1][0][3:]
 isown=lambda a:any(x<=a<y for x,y in OWN)
 # hook branch from the image
 def seg(a):
@@ -33,6 +39,7 @@ for l in open('main.asm'):
         h=int(re.search(r'header 0x([0-9a-f]+)',l)[1],16)
         if h>>20&1: PROT.add(int(l[:8],16)&~31)
 PROT-={x for x in PROT if isown(x)}
+for x,y in ((0xc04ed8d0,'zpruef'),(0xc04ed674,'zneu'),(0xc0481944,'laden7'),(0xc04ddd30,'lcinit')): P[x][0]=re.sub('0xc0[0-9a-f]{6}',hex(SY[y]),P[x][0])   # branch targets as in the image
 import ctypes,math
 def f32(x):
     try: return struct.unpack('<f',struct.pack('<f',x))[0]
@@ -171,6 +178,8 @@ class Sim:
                     elif op=='addk': r=R[d]+v(A[0])
                     elif op in('addaw','subaw','addah','addad'): r=v(A[0])+{'addaw':4,'subaw':-4,'addah':2,'addad':8}[op]*v(A[1])
                     elif op=='and': r=v(A[0])&v(A[1])
+                    elif op=='lmbd':
+                        x=v(A[1]); assert A[0]=='1'; r=32-x.bit_length()
                     elif op=='andn': r=v(A[0])&~v(A[1])
                     elif op=='or': r=v(A[0])|v(A[1])
                     elif op=='xor': r=v(A[0])^v(A[1])

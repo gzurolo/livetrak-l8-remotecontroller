@@ -1,4 +1,4 @@
-; Version 1.49: reading (C0/4C), adjusting and operating (C0/4D). Label names are German, see ../README.md for a glossary.
+; Version 1.50: reading (C0/4C), adjusting and operating (C0/4D). Label names are German, see ../README.md for a glossary.
 ; The USB part (UsbTask) only checks commands, puts them into a ring and reports an event.
 ; They are carried out in the main task of the mixer (table entry c055158c).
 	.text
@@ -651,10 +651,10 @@ tonaus:
 	b .S2 b5
 	nop 5
 	.include "komp.s"
+	.include "feld.s"
 	.include "neu.s"
 	.include "acht.s"
 	.include "peq.s"
-	.include "fein.s"
 ; ---------------- data ----------------
 	.section .tab,"a"
 	.align 2
@@ -667,5 +667,5 @@ ablage:	.word 0,0,0,0
 ; limits per op: 0x00 | slots | aux | values (number of each)
 grenzen:
 	.word 0x000c0102,0x000a0480,0x00010180,0x00010480,0x000a013d,0x000a0161,0x000a033d,0x000a0102,0x00010101
-	.word 0x00370601,0x00060180,0x00010108,0x00020880,0x00010107,0x00d80880,0x00010101,0x00080680,0,0x00080579,0x00080c79,0x00801010,0x0008010d
-	.word 0x0038a080,0x00300380,0x003019ff
+	.word 0x00370601,0x00060180,0x00010108,0x00020880,0x00010107,0x00d80880,0x00010101,0x00010101,0x00010101,0x00010101,0x00010101,0x00801010,0x00010101
+	.word 0x00010101,0x00180380,0x00c8a080

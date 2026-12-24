@@ -1,6 +1,5 @@
 ; ================= Version 1.48: main task - free EQ points, knee, names =================
-; scene block from "worte" on: +6+16*channel knee (0 = default 6 dB, else dB+1); +128+12*channel+4*point: on, frequency 1-120, gain 0-60 (30 = 0 dB, half dB), Q 1-80
-; +224+16*channel: 0x80 = name present, bit 0 = hidden, then 15 bytes of name (UTF-8)
+; Layout of the extra values: see feld.s
 	.section .psetz,"ax"
 	.globl psetz
 ; ---- a4 = channel 0-7: calculate the target values of the three points from the scene block
@@ -21,22 +20,20 @@ psetz:
 	mvkl .S1 prec,a10
 	mvkh .S1 prec,a10
 	add .L1 a10,a5,a10
-	mvk .S1 12,a5
-	mpy .M1 a4,a5,a5
-	mvkl .S1 worte+128,a11
-	mvkh .S1 worte+128,a11
-	add .L1 a11,a5,a11
+	BASIS a4
+	mv .L1 a17,a11
+	addk .S1 18,a11
 	mvkl .S1 kaktiv,a3
 	mvkh .S1 kaktiv,a3
 	ldw .D1T1 *+a3(8),a1
-	ldbu .D1T1 *+a11(0),a5
-	ldbu .D1T1 *+a11(4),a6
-	ldbu .D1T1 *+a11(8),a7
+	ldhu .D1T1 *+a11(0),a5
+	ldhu .D1T1 *+a11(4),a6
+	ldhu .D1T1 *+a11(8),a7
 	ldw .D1T1 *+a10(0),a12
 	nop 4
 	or .L1 a5,a6,a5
 	or .L1 a5,a7,a5
-	extu .S1 a5,31,31,a13
+	extu .S1 a5,16,31,a13
 	[a1] mvk .S1 0,a13
 	or .L1 a12,a13,a1
 	[!a1] b .S1 pende
@@ -51,49 +48,48 @@ psetz:
 ppunkt:
 	mv .L1X b11,a5
 	shl .S1 a5,2,a5
-	add .L1 a11,a5,a16
-	ldbu .D1T1 *+a16(1),a20
+	add .L1 a11,a5,a17
+	mv .L1 a17,a16
+	mvk .S1 0,a29
 	mvkl .S1 0x41a00000,a21
 	mvkh .S1 0x41a00000,a21
-	nop 2
-	sub .L1 a20,1,a5
-	mvk .S1 120,a6
-	cmpltu .L1 a5,a6,a1
-	[!a1] mvk .S1 69,a20
-	callp .S2 phz,b3
+	callp .S2 hzhol,b3
+	[!a0] mvkl .S1 0x447e0000,a22
+	[!a0] mvkh .S1 0x447e0000,a22
 	mv .L2X a22,b12
-	ldbu .D1T1 *+a16(3),a20
+	ldhu .D1T1 *+a16(2),a20
 	mvkl .S1 0x3e4ccccd,a21
 	mvkh .S1 0x3e4ccccd,a21
 	nop 2
+	shru .S1 a20,9,a20
 	sub .L1 a20,1,a5
 	mvk .S1 80,a6
 	cmpltu .L1 a5,a6,a1
 	[!a1] mvk .S1 29,a20
 	callp .S2 wandel,b3
 	mv .L2X a22,b13
-	ldbu .D1T1 *+a16(2),a5
-	ldbu .D1T1 *+a16(0),a1
-	mvkl .S1 0x3f000000,a7
-	mvkh .S1 0x3f000000,a7
+	b .S1 pweit
+	nop 5
+	.section .pzwei,"ax"
+pweit:
+	ldhu .D1T1 *+a16(2),a5
+	ldhu .D1T1 *+a16(0),a1
+	mvkl .S1 0x3dcccccd,a7
+	mvkh .S1 0x3dcccccd,a7
 	mv .L1 a13,a2
-	mvk .S1 61,a6
+	extu .S1 a5,23,23,a5
+	mvk .S1 301,a6
 	cmpltu .L1 a5,a6,a0
-	[!a0] mvk .S1 30,a5
-	addk .S1 -30,a5
+	[!a0] mvk .S1 150,a5
+	addk .S1 -150,a5
 	intsp .L1 a5,a5
+	shru .S1 a1,15,a1
 	and .L1 a1,a2,a1
-	extu .S1 a1,31,31,a1
 	nop 1
 	mpysp .M1 a5,a7,a5
 	nop 3
-	b .S1 pweit
 	[!a1] mvk .S1 0,a5
 	stw .D2T1 a5,*+b15(32)
-	nop 3
-	.section .pzwei,"ax"
-pweit:
-	callp .S2 pdb,b3
 	mv .L1 a12,a1
 	[a1] b .S1 pziel
 	mv .L1X b11,a5
@@ -202,11 +198,10 @@ zusatz:
 	bnop .S2 b3,5
 ; ---- a4 = channel: knee from the scene block
 knsetz:
-	shl .S1 a4,4,a5
-	mvkl .S1 worte,a3
-	mvkh .S1 worte,a3
-	add .L1 a3,a5,a3
-	ldbu .D1T1 *+a3(6),a5
+	BASIS a4
+	ldhu .D1T1 *+a17(4),a5
+	nop 4
+	extu .S1 a5,17,28,a5
 	mvk .S1 13,a6
 	mvkl .S1 ktab,a7
 	mvkh .S1 ktab,a7
@@ -222,74 +217,21 @@ knsetz:
 	b .S2 b3
 	stdw .D1T1 a7:a6,*+a3(0)
 	nop 4
-; ---- op 21: knee, slot = channel, value 0-12 dB
-	.globl o_knie
-o_knie:
-	shl .S1 a11,4,a5
-	mvkl .S1 worte,a3
-	mvkh .S1 worte,a3
-	add .L1 a3,a5,a3
-	add .L1 1,a13,a5
-	stb .D1T1 a5,*+a3(6)
-	or .L1 1,a15,a15
-	mv .L1 a11,a4
-	callp .S2 knsetz,b3
-	b .S1 naechster
-	nop 5
 	.section .pvier,"ax"
-; ---- op 19: EQ point, slot = channel, extra = 4*point + field (0 on, 1 frequency, 2 gain, 3 Q)
-	.globl o_peq
-o_peq:
-	extu .S1 a12,30,30,a2
-	mvkl .S1 pgrenz,a3
-	mvkh .S1 pgrenz,a3
-	ldbu .D1T1 *+a3[a2],a5
-	mvk .S1 12,a6
-	mpy .M1 a11,a6,a6
-	mvkl .S1 worte+128,a3
-	mvkh .S1 worte+128,a3
-	cmpltu .L1 a13,a5,a1
-	[!a1] b .S1 naechster
-	add .L1 a3,a6,a3
-	sub .L1 a12,a2,a6
-	add .L1 a3,a6,a6
-	ldbu .D1T1 *+a6(1),a1
-	nop 1
-	nop 3
-; never set before: 1 kHz, 0 dB, Q 1
-	mvk .S1 69,a5
-	[!a1] stb .D1T1 a5,*+a6(1)
-	mvk .S1 30,a5
-	[!a1] stb .D1T1 a5,*+a6(2)
-	mvk .S1 29,a5
-	[!a1] stb .D1T1 a5,*+a6(3)
-	stb .D1T1 a13,*+a3[a12]
-	or .L1 1,a15,a15
-	mv .L1 a2,a1
-	mvk .S1 1,a5
-	[!a1] cmpeq .L1 a13,a5,a5
-	[a1] mvk .S1 0,a5
-	mv .L1 a5,a1
-	mvkl .S1 kaktiv,a3
-	mvkh .S1 kaktiv,a3
-	mvk .S1 0,a5
-	[a1] stw .D1T1 a5,*+a3(8)
-	mv .L1 a11,a4
-	callp .S2 psetz,b3
-	b .S1 naechster
-	nop 5
 ; ---- op 20: one byte of the names, slot = number 0-127, extra*16 + value; also into Zoom's comparison copy, so names do not count as "changed"
 	.globl o_byte
 o_byte:
 	shl .S1 a12,4,a5
 	or .L1 a5,a13,a5
-	mvkl .S1 worte+224,a3
-	mvkh .S1 worte+224,a3
-	stb .D1T1 a5,*+a3[a11]
-	mvkl .S1 0xc0419c98,a3
-	mvkh .S1 0xc0419c98,a3
+	shru .S1 a11,4,a4
+	extu .S1 a11,28,28,a6
+	BASIS a4
+	add .L1 a17,a6,a17
+	addk .S1 32,a17
+	stb .D1T1 a5,*+a17(0)
+	addk .S1 KOPIE,a17
 	b .S1 naechster
-	stb .D1T1 a5,*+a3[a11]
+	stb .D1T1 a5,*+a17(0)
 	nop 4
 ; ---- Zoom's low cut setup (a4 slot, b4 sample rate): recalculate the EQ points of the channel afterwards
 	.globl lcinit
@@ -340,7 +282,6 @@ ktab:	.word 0x00000000,0x00000000
 	.word 0x3f555555,0x3e99999a
 	.word 0x3f6aaaab,0x3e8ba2e9
 	.word 0x3f800000,0x3e800000
-pgrenz:	.byte 2,121,61,81
 slotgr:	.byte 2,2,61,61,61,61,61,61,97,61,2,1,128,128,2,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
 	.section .prec,"a"
 	.align 3

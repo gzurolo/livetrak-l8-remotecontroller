@@ -28,7 +28,7 @@ This project is not made, approved or supported by Zoom. "Zoom" and "LiveTrak" a
 Please read this before you decide.
 
 - **One mixer, one Mac.** Everything was tried on a single L-8 and a single Mac with Apple chip. Nothing was tested on Windows, Linux or Intel Macs. The remote is made for the Mac. There is an [experimental Linux version](#linux-and-windows) that nobody has tried with a mixer yet.
-- **Very new.** Version 1.49 has been running on that mixer since 24 December 2026, the version before it since 22 December. There is no long-term experience.
+- **Very new.** Version 1.50 is from 24 December 2026, and the first custom version ran on that mixer only a few days earlier. There is no long-term experience.
 - **Made together with Claude.** The firmware, website and apps were written with an AI assistant. The firmware code was compared with reference calculations in a simulator, but not reviewed by an independent firmware engineer.
 - **Compressor and free EQ points are not tested enough to rule out sound problems.** They are optional. If you leave them off, they don't touch the audio, see [What happens when they are off](docs/manual.md#what-happens-when-they-are-off).
 - **The newest parts of the website** were mostly tested against the simulator only.
@@ -99,7 +99,7 @@ The tool asks you to type `at my own risk`. After that you get a folder `l8-firm
 
 | File | Purpose |
 |---|---|
-| `custom-1.49/L8MAIN.BIN` | the custom firmware |
+| `custom-1.50/L8MAIN.BIN` | the custom firmware |
 | `original-1.30/L8MAIN.BIN` | the rescue file with your original firmware |
 
 If the tool refuses your dump, stop there. Your mixer has another version, and there is deliberately no way to skip the check.
@@ -107,12 +107,12 @@ If the tool refuses your dump, stop there. Your mixer has another version, and t
 ### 4. Flash it
 
 1. Turn off speakers and amplifiers and take headphones off. Unplug USB. Keep the power supply connected.
-2. Copy `custom-1.49/L8MAIN.BIN` to the top level of the SD card. **No other file named `L8….BIN` may be on the card.**
+2. Copy `custom-1.50/L8MAIN.BIN` to the top level of the SD card. **No other file named `L8….BIN` may be on the card.**
 3. Hold **SOUND PAD 1 and MIX A** and switch the mixer on.
-4. The display must show `UPDATE SYSTEM` and `1.30 -> 1.49`. If it shows anything else, for example `UPDATE BOOT` or `UPDATE SYSTEMS`, press **PAD 3** to cancel.
+4. The display must show `UPDATE SYSTEM` and `1.30 -> 1.50`. If it shows anything else, for example `UPDATE BOOT` or `UPDATE SYSTEMS`, press **PAD 3** to cancel.
 5. Press **PAD 2** to start. Wait for `Complete!` and don't switch off before that.
 6. Switch off and **delete `L8MAIN.BIN` from the card**.
-7. Check the result: hold only MASTER and MIX A while switching on. `FLASH CHECK` must show `Cksm 7967`. With any other value, don't use the mixer and flash the rescue file.
+7. Check the result: hold only MASTER and MIX A while switching on. `FLASH CHECK` must show `Cksm 88D0`. With any other value, don't use the mixer and flash the rescue file.
 8. Start normally with the speakers still off, look at the level meters, then bring the master up slowly.
 
 ### 5. Start the remote
@@ -126,15 +126,17 @@ Keep the Terminal window open while you use the remote. Everything else is in th
 
 ### Updating from an earlier version of this project
 
-1. Save the scenes that are stored inside the mixer on the Mac as well, because 1.49 keeps new values in the scene memory.
-2. Download the project again and build the firmware as in step 3. Use your **first dump with the original 1.30** for this. The tool refuses a dump from a mixer that already runs custom firmware.
-3. Flash it as in step 4. The display then shows your present version in front, for example `1.48 -> 1.49`.
+> [!IMPORTANT]
+> Up to version 1.49, the mixer lost the added values in its seven internal scenes whenever it was switched off or a project was loaded: compressor, EQ frequencies, free points, names and colours. Version 1.50 fixes this. It also uses a new format, so **the added values in scenes made with an earlier version can't be read any more**. Faders, mutes, pan, the normal EQ and scenes saved on the Mac are not affected.
 
-The website also works with 1.48, just without the fine steps.
+1. Load the internal scenes you want to keep while the mixer still has their added values, and save them on the Mac.
+2. Stop the remote and download the project again. If you unpack it into a new folder, copy `szenen.json` and `ansicht.json` from the old `remote` folder into the new one, they hold your scenes and channel names. Start the new remote and reload the page on the tablet. An old remote doesn't understand the new format. The new one also works with 1.49.
+3. Build the firmware as in step 3 of the installation. Use your **first dump with the original 1.30** for this. The tool refuses a dump from a mixer that already runs custom firmware.
+4. Flash it as in step 4. The display then shows your present version in front, for example `1.49 -> 1.50`.
 
 ### Going back to the original
 
-Flash `original-1.30/L8MAIN.BIN` in the same way. The display shows `1.49 -> 1.30`, and `FLASH CHECK` shows `Cksm 1F21` afterwards.
+Flash `original-1.30/L8MAIN.BIN` in the same way. The display shows `1.50 -> 1.30`, and `FLASH CHECK` shows `Cksm 1F21` afterwards.
 
 ## What it looks like
 

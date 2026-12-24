@@ -1,6 +1,6 @@
 # User manual
 
-For custom firmware 1.49 and the website in this repository. Installation is described in the [README](../README.md#installation).
+For custom firmware 1.50 and the website in this repository. Installation is described in the [README](../README.md#installation).
 
 - [What the L-8 can do by itself, and what is new](#what-the-l-8-can-do-by-itself-and-what-is-new)
 - [What happens when they are off](#what-happens-when-they-are-off)
@@ -38,7 +38,7 @@ For custom firmware 1.49 and the website in this repository. Installation is des
 | Channel names, colours, hidden channels | no | yes |
 | Undo and redo | no | the last 100 changes on each device |
 | Bypass for comparing | no | for EQ and compressor |
-| Gain targets | no | a note of where the GAIN knobs should be |
+| Gain targets | no | a note of where the GAIN knobs should be, saved with the scenes |
 
 The mixer still works by hand as before. Changes at the mixer appear on the website.
 
@@ -54,7 +54,7 @@ The compressor and the free EQ points were made together with Claude and are **n
 
 Three more things to know:
 
-- **They are not always off after switching on.** A mixer that never used them starts with both off. From then on, the settings are stored with the mixer's scenes and projects, so loading such a scene or project, also when the mixer starts, can switch them on again. Scenes from before the custom firmware load with both off.
+- **They are not always off after switching on.** A mixer that never used them starts with both off. From then on, the settings are stored with the mixer's scenes and projects, so loading such a scene or project, also when the mixer starts, can switch them on again. Scenes from before version 1.50 load with both off.
 - **The adjustable EQ frequencies work differently.** They are not an extra stage, they change the settings of the L-8's own EQ and Low Cut. At their standard values, the filters are calculated exactly as in the original firmware.
 - **A few small additions always run.** The firmware measures its processor load. If the audio processing takes too long several times in a row, it switches all compressors and free EQ points off. This does not touch the audio.
 
@@ -141,7 +141,7 @@ Tap the bar (**Details**) for the single settings:
 | Release | 30 ms to 2 s | how fast it lets go |
 | Makeup | 0 to 12 dB | raises the channel again. **This makes it louder, so be careful with speakers.** |
 
-With the knobs, attack moves in steps of 0.5 ms and release in fixed steps. Typed values are finer: 0.1 ms for attack, 1 ms for release (2 ms above one second), 0.1 for the ratio and 0.1 dB for makeup. Threshold and knee go in whole dB.
+With the knobs, attack moves in steps of 0.5 ms and release in fixed steps. Typed values are finer: 0.1 ms for attack, 1 ms for release, 0.1 for the ratio and 0.1 dB for makeup. Threshold and knee go in whole dB.
 
 "manual" at the COMP knob means a single setting was changed. Turning COMP sets all of them again.
 
@@ -154,7 +154,7 @@ The compressor sits after the EQ. It affects the outputs, the headphones and the
 **Menu > Scenes**
 
 - **On the Mac:** enter a name and tap **Save**. Tapping a name loads the scene at once. **Back to the state before loading** undoes that. The button with the three dots overwrites, renames, moves or deletes. The scenes are stored in `remote/szenen.json`, so back that file up now and then.
-- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, knee, names and colours. The storing of these new values inside the mixer has not been tested enough yet, so keep important scenes on the Mac too.
+- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, names, colours and [gain targets](#gain-targets-hi-z-and-26-db). Up to version 1.49 these added values were lost when the mixer was switched off or a project was loaded. Scenes stored with those versions load without them. This is still new, so keep important scenes on the Mac too.
 
 Loading a scene can change levels suddenly. The page doesn't ask first.
 
@@ -168,10 +168,10 @@ Loading a scene can change levels suddenly. The page doesn't ask first.
 
 1. Set GAIN, Hi-Z and −26 dB at the mixer as usual.
 2. Drag the knobs on the page to the same position. The eleven marks are the same as on the mixer. Tap Hi-Z or −26 dB if the switch is pressed. This only changes the scale that is shown. The value below each knob is the gain in dB. It was measured on one L-8 and is approximate.
-3. Save a scene on the Mac. The targets are saved with it.
-4. When you load that scene later, the page lists what to set at the mixer. Set it and tap each entry to tick it off.
+3. Save a scene, on the Mac or in the L-8. The targets are saved with it.
+4. When you load that scene later, from the page or at the mixer, the page lists what to set at the mixer. Set it and tap each entry to tick it off. If you load a scene at the mixer whose targets are the same as the present ones, no list appears.
 
-The targets are only a note. Moving them changes nothing in the sound. They are saved in scenes on the Mac, not in the mixer's own scenes.
+The targets are only a note. Moving them changes nothing in the sound. They are saved in scenes on the Mac and, from version 1.50 on, also in the mixer's own scenes.
 
 ## Headphone knobs A to C
 
@@ -251,7 +251,7 @@ These may follow if enough people ask for them. Please open an issue.
 | Problem | What to do |
 |---|---|
 | "L-8 not found" | Is the mixer on and connected by USB? Try another cable or port. |
-| Connected, but no reaction | Is version 1.49 installed? `FLASH CHECK` must show `Cksm 7967`. |
+| Connected, but no reaction | Is version 1.50 installed? `FLASH CHECK` must show `Cksm 88D0`. |
 | The tablet can't connect | Same Wi-Fi? Guest networks often block devices from each other. Did you allow `node` in the macOS firewall? |
 | No spectrum | Set AUDIO I/F to PC/Mac, allow the microphone for the Terminal, don't use 96 kHz. |
 | Compressors and free points switched off by themselves | The overload protection stepped in. Use fewer of them and switch them on again. |

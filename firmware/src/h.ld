@@ -26,9 +26,7 @@ SECTIONS {
  .kdaten 0xc04b1b80 : { *(.kdaten) }
  .kein 0xc04b2340 : { *(.kein) }
  .text 0xc04ba7c0 : { *(.text) }
- .kwert 0xc04be300 : { *(.kwert) }
  .komp 0xc04dc3e0 : { *(.komp) }
- .kzeit 0xc044cee0 : { *(.kzeit) }
  .lc 0xc04e2100 : { *(.lc) }
  .fein 0xc044bba0 : { *(.fein) }
  .fein2 0xc04e1d60 : { *(.fein2) }

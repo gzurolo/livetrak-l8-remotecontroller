@@ -1,5 +1,5 @@
 import io,contextlib
-with contextlib.redirect_stdout(io.StringIO()): from t8 import *
+with contextlib.redirect_stdout(io.StringIO()): from t50 import *
 m,w=state(); m=dict(m); m.update(SW)
 s=Sim(m,{**MA}); 
 try: s.call(0xc04bf848,{},maxi=20000000)

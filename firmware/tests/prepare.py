@@ -19,4 +19,5 @@ L=[x.split('\t') for x in open(p('main.asm')).read().split('\n') if re.match(r'c
 s=[(int(x[0][:-1],16),re.sub(r' \|\| nop 5$','',' '.join(x[2:]))) for x in L if 'fetch packet' not in x[-1]]
 pickle.dump(s,open(p('listing.pkl'),'wb'))
 for n in os.listdir(os.path.join(HERE,'..','src','build')): shutil.copy(os.path.join(HERE,'..','src','build',n),W)
+shutil.copy(os.path.join(HERE,'..','src','h.ld'),W)
 print('ready,',len(s),'instructions')

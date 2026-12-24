@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the custom firmware 1.49 for the LiveTrak L-8 from a flash dump of YOUR OWN mixer.
+"""Builds the custom firmware 1.50 for the LiveTrak L-8 from a flash dump of YOUR OWN mixer.
 
   python3 l8patch.py check DUMPFLASH.BIN      only checks whether your mixer matches, writes nothing
   python3 l8patch.py build DUMPFLASH.BIN      writes the custom firmware and a rescue file with your original
@@ -15,7 +15,7 @@ PARTS=[('BOOT',0x000000,0x0c0000,'1.10'),('MAIN',0x0c0000,0x200000,'1.30'),('PAN
 SIZE=0x7f0000
 DUMP_SHA='f2c940c795194a085cde90563116636f3aa6222c528f0a2b2e551d41cb3b0438'      # whole dump: BOOT 1.10, MAIN 1.30, PANEL 1.00, SOUND 1.00
 ORIGINAL_SHA='792f558e9a8a64cac9b9016e94e56baa8e588b3befcc981f38c00a3cf4c234ce'  # update file with the unchanged MAIN 1.30
-CUSTOM_SHA='421d1ae50d56c9b6c4b6d78a6db48a7aa5cf170277990425fe4128b1732354eb'    # update file with version 1.49, as tested on the mixer
+CUSTOM_SHA='8a60c84e111a6761e530ecac52c02cc39a69816b5b16a8d4ff053f91a35f4352'    # update file with version 1.50, as tested on the mixer
 # Load address, length, offset in the MAIN part
 SEGMENTS=[(0x80000000,0x90b0,0x10),(0xc043d140,0xcf6a0,0x10990),(0xc050c7e0,0x4b284,0xe003c)]
 sha=lambda b:hashlib.sha256(b).hexdigest()
@@ -32,7 +32,7 @@ def read_dump(path):
     lines=['This dump does not match the only version this firmware was made for. Nothing was written.','','  part    needed   found']
     for n,o,l,v in PARTS: lines.append('  %-6s  %-7s  %s'%(n,v,printable(d[o+l-4:o+l])))
     main=printable(d[0x2bfffc:0x2c0000])
-    if main[:3]=='1.4': lines+=['','The mixer already runs a custom firmware. Use the dump you made before you flashed it.']
+    if main[:3] in ('1.4','1.5'): lines+=['','The mixer already runs a custom firmware. Use the dump you made before you flashed it.']
     elif all(printable(d[o+l-4:o+l])==v for _,o,l,v in PARTS): lines+=['','The version numbers match but the content does not. The dump may be damaged, or your mixer has different software. Make a new dump and compare.']
     else: lines+=['','Do not try to get around this. Firmware for other versions could leave the mixer unusable.']
     raise Refused('\n'.join(lines))
@@ -49,7 +49,7 @@ def offset(address,length):
     raise Refused('Address %08x is outside the program.'%address)
 
 def patched(main):
-    with open(os.path.join(HERE,'patch-1.49.json'),encoding='utf-8') as f: p=json.load(f)
+    with open(os.path.join(HERE,'patch-1.50.json'),encoding='utf-8') as f: p=json.load(f)
     new=bytearray(main); hx=lambda s:int(s,16)
     for w in p['writes']:
         data=bytes.fromhex(w['data']); o=offset(hx(w['address']),len(data)); new[o:o+len(data)]=data
@@ -86,9 +86,9 @@ def main():
     try: yes=input('Type "at my own risk" to write the files: ').strip().lower()
     except EOFError: yes=''
     if yes!='at my own risk': raise Refused('Not confirmed. Nothing was written.')
-    r=save(os.path.join(a.out,'original-1.30'),fo); c=save(os.path.join(a.out,'custom-1.49'),fn)
+    r=save(os.path.join(a.out,'original-1.30'),fo); c=save(os.path.join(a.out,'custom-1.50'),fn)
     print('\nRescue file with your original:  %s\n  the update screen shows  -> 1.30     FLASH CHECK afterwards  Cksm %s'%(r,cksm(dump,original)))
-    print('Custom firmware:                 %s\n  the update screen shows  1.30 -> 1.49  FLASH CHECK afterwards  Cksm %s'%(c,cksm(dump,new)))
+    print('Custom firmware:                 %s\n  the update screen shows  1.30 -> 1.50  FLASH CHECK afterwards  Cksm %s'%(c,cksm(dump,new)))
     print('\nKeep the dump and the rescue file in a second place. Do not share these files, they contain software owned by Zoom.')
 
 if __name__=='__main__':

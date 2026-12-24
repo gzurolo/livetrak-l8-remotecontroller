@@ -22,7 +22,9 @@ SET={'mid1':(0xc048c7c4,0x1181a138,40,5),'mid2':(0xc048c868,0x1181a138,40,5),'lo
 def ko(name,slot,val,by={},hook=True):
     m=dict(SW)
     ch=slot-(slot>6)-(slot>8)
-    for i,v in by.items(): m[W0+16*ch+i]=v
+    for i,v in by.items():   # 8-11 Low Cut, Low, Mid, High in Hz, 12 Q
+        o=48*ch+(17 if i==12 else 6+2*(i-8)); m[W0+o]=v&255
+        if i<12: m[W0+o+1]=v>>8
     if not hook:
         for i in range(4): m[0xc05568c4+i]=0xc04d45cc>>8*i&255
     s=Sim(m,{**MA,**CP}); pc,b,st,n=SET[name]; s.call(pc,{'a4':slot,'b4':val,'a6':0}); 
@@ -43,7 +45,7 @@ if __name__=='__main__':
             for v in (0,17,30,45,60):
                 a=ko(name,slot,v,{},False); assert a==ko(name,slot,v),(name,slot,v,a,ko(name,slot,v)); k+=1
                 ch=slot-(slot>6)-(slot>8); s=None
-                assert a==ko(name,slot,v,{8:50,9:200,10:121,11:255,12:81}),(name,v)   # invalid values = default
+                assert a==ko(name,slot,v,{8:0,9:19,10:20480,11:1,12:81}),(name,v)   # invalid values = default
     print('default unchanged',k)
-    for name,by,val,fr in (('mid2',{},60,(500,2500,8000)),('mid2',{10:61},60,(320,640,1280)),('mid2',{10:61,12:41},60,(320,640,1280)),('mid1',{10:85,12:61},0,(1280,2560,5120)),('low2',{},60,(20,50,100,200,1000)),('low2',{9:41},60,(40,100,201,400,2000)),('hi2',{},60,(1000,5000,10000,20000)),('hi2',{11:85},60,(1000,2560,5000,10000))):
+    for name,by,val,fr in (('mid2',{},60,(500,2500,8000)),('mid2',{10:640},60,(320,640,1280)),('mid2',{10:640,12:41},60,(320,640,1280)),('mid1',{10:2560,12:61},0,(1280,2560,5120)),('low2',{},60,(20,50,100,200,1000)),('low2',{9:200},60,(40,100,201,400,2000)),('hi2',{},60,(1000,5000,10000,20000)),('hi2',{11:2560},60,(1000,2560,5000,10000))):
         c=ko(name,8,val,by); print(name,by,val,[(f,round(H(c,f),1)) for f in fr],[round(x,4) for x in c])

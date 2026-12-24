@@ -322,61 +322,6 @@ kzurueck:
 	or .L2X 0,a9,b4
 	add .L2X b9,a10,b31
 	nop 3
-	.section .kstell,"ax"
-	.globl kstelle
-kstelle:
-	mvkl .S1 kgrenz,a3
-	mvkh .S1 kgrenz,a3
-	ldbu .D1T1 *+a3[a12],a5
-	mvkl .S1 kstand,a7
-	mvkh .S1 kstand,a7
-	mvk .S1 36,a6
-	mpy .M1 a11,a6,a6
-	cmpltu .L1 a13,a5,a1
-	[!a1] b .S2 b3
-	add .L1 a7,a6,a7
-	mvkl .S1 kwerte,a8
-	mvkh .S1 kwerte,a8
-	cmpltu .L1 3,a12,a2
-	cmpeq .L1 0,a12,a1
-	[a2] mvk .S1 7,a6
-	[a2] b .S1 ktempo
-	intsp .L1 a13,a9
-	ldw .D1T1 *+a8[a12],a5
-	cmpeq .L1 2,a12,a2
-	nop 3
-	mpysp .M1 a9,a5,a5
-	addaw .D1 a8,a13,a4
-	ldw .D1T1 *+a4(24),a4
-	nop 4
-	[a2] mv .L1 a4,a5
-	[a1] mv .L1 a13,a5
-	b .S1 kmelde
-	stw .D1T1 a5,*+a7[a12]
-	nop 4
-	.section .kstell2,"ax"
-ktempo:
-	mvkl .S1 kzeit,a4
-	mvkh .S1 kzeit,a4
-	shl .S1 a12,4,a5
-	add .L1 a5,a13,a5
-	ldw .D1T1 *+a4[a5],a5
-	add .L1 3,a12,a6
-	nop 3
-	stw .D1T1 a5,*+a7[a6]
-kmelde:
-	mvkl .S1 kaktiv,a3
-	mvkh .S1 kaktiv,a3
-	mvk .S1 1,a5
-	mv .L1 a12,a1
-	[!a1] stw .D1T1 a5,*+a3(0)
-	mvk .S1 0,a5
-	[a1] b .S2 b3
-	nop 5
-	mv .L1 a13,a1
-	[a1] stw .D1T1 a5,*+a3(8)
-	b .S2 b3
-	nop 5
 	.section .schutz,"ax"
 	.globl schutz
 schutz:
@@ -435,15 +380,3 @@ kstand:
 	.word 0,0xc0549a78,0x3f400000,0x00000000,0x00000000,0x00000000,0x3f800000,0x3c8766e0,0x3a729d14
 	.word 0,0xc0549a78,0x3f400000,0x00000000,0x00000000,0x00000000,0x3f800000,0x3c8766e0,0x3a729d14
 	.word 0,0xc0549a78,0x3f400000,0x00000000,0x00000000,0x00000000,0x3f800000,0x3c8766e0,0x3a729d14
-	.section .kwert,"a"
-	.align 2
-kwerte:
-	.word 0,0xbe2a152d,0,0x3daa152d,0,0
-	.word 0x3eaaaaab,0x3f000000,0x3f2aaaab,0x3f400000,0x3f555555,0x3f666666,0x3f733333,0x3f7fbe77
-kgrenz:	.byte 2,51,8,25,16,16,0,0
-	.section .kzeit,"a"
-	.align 2
-kzeit0:
-	.word 0x3e9122cf,0x3e1d33e5,0x3dd75e7c,0x3da3bfc1,0x3d5d599b,0x3d2728f5,0x3d064869,0x3cc0be73,0x3c8766e0,0x3c35096d,0x3c07f74d,0x3bb58a2a,0x3b883fd1,0x3b35cab6,0x3b086426,0x3ada457a
-	.word 0x3bb58a2a,0x3b883fd1,0x3b35cab6,0x3b086426,0x3ac6718e,0x3a969228,0x3a729d14,0x3a4684cc,0x3a119859,0x39c68e6c,0x39919d86,0x395a6e3a,0x392ebf84,0x39066c99,0x38da7124,0x38aec161
-kzeit = kzeit0-256

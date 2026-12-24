@@ -4,7 +4,9 @@ Unofficial custom firmware and a browser-based remote control for the Zoom LiveT
 
 ![Demo: a tablet controls the mixer, then faders, EQ and compressor on the website](docs/demo.gif)
 
-[Short video with sound](docs/demo.mp4)
+[Short video with sound](https://github.com/user-attachments/assets/c29d9043-8cfe-4bea-9f19-0694a8f10986)
+
+
 
 
 

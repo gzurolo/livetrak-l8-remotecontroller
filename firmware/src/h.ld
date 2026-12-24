@@ -30,5 +30,9 @@ SECTIONS {
  .komp 0xc04dc3e0 : { *(.komp) }
  .kzeit 0xc044cee0 : { *(.kzeit) }
  .lc 0xc04e2100 : { *(.lc) }
+ .fein 0xc044bba0 : { *(.fein) }
+ .fein2 0xc04e1d60 : { *(.fein2) }
+ .fein4 0xc04d0220 : { *(.fein4) }
+ .feind 0xc04e1f80 : { *(.feind) }
  /DISCARD/ : { *(.c6xabi.attributes) *(.data) *(.bss) }
 }

@@ -46,3 +46,4 @@ encoderled = 0xc0481558;
 faderled = 0xc0481660;
 fenster = 0xc04a79cc;
 szene = 0xc0480340;
+teile = 0xc0509a00;

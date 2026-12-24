@@ -60,7 +60,7 @@ ppunkt:
 	mvk .S1 120,a6
 	cmpltu .L1 a5,a6,a1
 	[!a1] mvk .S1 69,a20
-	callp .S2 wandel,b3
+	callp .S2 phz,b3
 	mv .L2X a22,b12
 	ldbu .D1T1 *+a16(3),a20
 	mvkl .S1 0x3e4ccccd,a21
@@ -93,6 +93,7 @@ ppunkt:
 	nop 3
 	.section .pzwei,"ax"
 pweit:
+	callp .S2 pdb,b3
 	mv .L1 a12,a1
 	[a1] b .S1 pziel
 	mv .L1X b11,a5

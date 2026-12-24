@@ -12,7 +12,7 @@ E0,E1=0xc04ba7c0,0xc04bac00
 open('code.bin','wb').write(raw[0x10990:0x10990+0xcf6a0])
 NEU=(0xc046a7a0,0xc046a7a0+os.path.getsize('neu.bin'))
 T2=(0xc04811e0,int([l for l in subprocess.run([OBJDUMP,'-t','h.elf'],capture_output=True,text=True).stdout.split('\n') if l.endswith(' halbton')][0].split()[0],16))
-OWN=[(0xc04ba7c0,0xc04baba0),(0xc04e2100,0xc04e21a0),(0xc04a4560,0xc04a4600),(0xc04a9080,0xc04a9140),(0xc0484c00,0xc0484cac),(0xc044d1e0,0xc044d300),(0xc044d300,0xc044d3a0),(0xc044ce00,0xc044cee0),(0xc04b2340,0xc04b2480),(0xc04dc3e0,0xc04dc740),(0xc04a26c0,0xc04a2740),(0xc049cb20,0xc049cb80),(0xc049ca80,0xc049cb20),NEU,T2]+[(a,a+os.path.getsize(n+'.bin')) for n,a in dict(peq=0xc04c6a60,pvier=0xc04c6cc0,psetz=0xc0471740,pzwei=0xc04bb700,pdrei=0xc04502a0).items()]
+OWN=[(0xc04ba7c0,0xc04baba0),(0xc04e2100,0xc04e21a0),(0xc04a4560,0xc04a4600),(0xc04a9080,0xc04a9140),(0xc0484c00,0xc0484cac),(0xc044d1e0,0xc044d300),(0xc044d300,0xc044d3a0),(0xc044ce00,0xc044cee0),(0xc04b2340,0xc04b2480),(0xc04dc3e0,0xc04dc740),(0xc04a26c0,0xc04a2740),(0xc049cb20,0xc049cb80),(0xc049ca80,0xc049cb20),NEU,T2]+[(a,a+os.path.getsize(n+'.bin')) for n,a in dict(peq=0xc04c6a60,pvier=0xc04c6cc0,psetz=0xc0471740,pzwei=0xc04bb700,pdrei=0xc04502a0,fein=0xc044bba0,fein2=0xc04e1d60,fein4=0xc04d0220).items()]
 PEQ=(0xc04c6a60,0xc04c6cc0)
 for O0,O1 in OWN:
     o=subprocess.run([OBJDUMP,'-z','-D','-b','binary','-m','tic6x','-EL','--adjust-vma=0xc043d140','--start-address=%d'%O0,'--stop-address=%d'%O1,'code.bin'],capture_output=True,text=True).stdout
@@ -155,6 +155,8 @@ class Sim:
                 elif op=='sptrunc': pend.append((cyc+4,A[1],int(bf(v(A[0])))&M))
                 elif op in('abssp','cmpgtsp','cmpltsp'):
                     x=bf(v(A[0])); out.append((A[-1],v(A[0])&0x7fffffff if op=='abssp' else int(x>bf(v(A[1])) if op=='cmpgtsp' else x<bf(v(A[1])))))
+                elif op=='rcpsp':
+                    x=bf(v(A[0])); m_,e_=math.frexp(1/x); out.append((A[-1],fb(math.ldexp(math.floor(m_*512)/512,e_))))
                 elif op=='mpy':
                     f=lambda q:(v(q)&0xffff)-(65536 if v(q)>>15&1 else 0); pend.append((cyc+2,A[2],f(A[0])*f(A[1])&M))
                 else:

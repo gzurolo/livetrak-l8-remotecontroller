@@ -14,14 +14,14 @@ def run(t,rq,v,x,l,head=0,tail=0,rv=-30109):
     assert s.R['b15']==sp and s.R['b14']==0xc0583ea8 and s.R['a11']==0xc0111110
     a0=s.R['a0'] if s.exit==0xc048b8c4 else s.R['a4']
     return s,log,a0
-G=[(12,1,2),(10,4,128),(1,1,128),(1,4,128),(10,1,61),(10,1,97),(10,3,61),(10,1,2),(1,1,1),(55,6,1),(6,1,128),(1,1,8),(2,8,128),(1,1,7),(216,8,128),(1,1,1),(8,6,128),(0,0,0),(8,5,121),(8,12,121),(128,16,16),(8,1,13)]
+G=[(12,1,2),(10,4,128),(1,1,128),(1,4,128),(10,1,61),(10,1,97),(10,3,61),(10,1,2),(1,1,1),(55,6,1),(6,1,128),(1,1,8),(2,8,128),(1,1,7),(216,8,128),(1,1,1),(8,6,128),(0,0,0),(8,5,121),(8,12,121),(128,16,16),(8,1,13),(56,160,128),(48,3,128),(48,25,255)]
 r=random.Random(3); cases=[]
-for op in range(0,25):
-    g=G[op] if op<22 else (1,1,1)
+for op in range(0,28):
+    g=G[op] if op<25 else (1,1,1)
     for tr in {0,max(0,g[0]-1),g[0],255}:
         for aux in {0,max(0,g[1]-1),g[1],255}:
             for v in {0,max(0,g[2]-1),g[2],255}: cases.append((0xC0,0x4D,aux<<8|v,op<<8|tr,12))
-cases+=[(0xC0,0x4D,r.randrange(65536),r.randrange(0x1800),12) for _ in range(3000)]
+cases+=[(0xC0,0x4D,r.randrange(65536),r.randrange(0x1b00),12) for _ in range(3000)]
 cases+=[(r.choice((0xC0,0x40,0xC1,0x21,0xA1)),r.choice((0x4C,0x4D,0x4E,0)),r.randrange(65536),r.choice((0,0x100,0x3f,0x40,0x41,0x42,0x4b,0x8000)),r.choice((0,1,11,12,13,63,64,65535))) for _ in range(6000)]
 ok4d=0
 for c in cases:
@@ -36,7 +36,7 @@ for c in cases:
                 want=[snd[:2]+(0xc0400000+(x<<16)+v,)+snd[3:]]; good=log==want and a0==ra and set(s.writes)<=ctx
             elif t==0xC0 and rq==0x4C and x==0x41 and 1<=l<=63:
                 want=[snd[:2]+(0x11810000+v,)+snd[3:]]; good=log==want and a0==ra and set(s.writes)<=ctx
-            elif t==0xC0 and rq==0x4D and l==12 and op<22 and (x&255)<G[op][0] and v>>8<G[op][1] and v&255<G[op][2] and used<8:
+            elif t==0xC0 and rq==0x4D and l==12 and op<25 and (x&255)<G[op][0] and v>>8<G[op][1] and v&255<G[op][2] and used<8:
                 want=([] if op==14 and head&3!=3 else [('post',EV)])+[snd[:2]+(RING,)+snd[3:]]; e=RING+16+4*(head&7); ok4d+=1
                 good=log==want and a0==ra and s.ld(RING,4)==(head+1)&M and s.ld(RING+4,4)==tail and s.ld(e,4)==(x<<16|v) and set(s.writes)<=ctx|{RING+i for i in range(4)}|{e+i for i in range(4)}
             else: good=log==[('exit',0xc048b8c4)][:0] and a0==-30004&M and not s.writes

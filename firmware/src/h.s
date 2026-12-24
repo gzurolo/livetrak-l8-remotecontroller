@@ -1,4 +1,4 @@
-; Version 1.48: reading (C0/4C), adjusting and operating (C0/4D). Label names are German, see ../README.md for a glossary.
+; Version 1.49: reading (C0/4C), adjusting and operating (C0/4D). Label names are German, see ../README.md for a glossary.
 ; The USB part (UsbTask) only checks commands, puts them into a ring and reports an event.
 ; They are carried out in the main task of the mixer (table entry c055158c).
 	.text
@@ -22,7 +22,7 @@ _start:
 	mvk .S1 12,a1
 	cmpeq .L1 a6,a1,a1
 	shru .S2 b5,8,b6
-	mvk .S2 22,b0
+	mvk .S2 25,b0
 	cmpgtu .L2 b0,b6,b0
 	mv .L2X a1,b1
 	and .L2 b0,b1,b0
@@ -253,6 +253,8 @@ o_eq:
 	callp .S2 eqaus,b3
 	cmpeq .L1 1,a4,a1
 	[a1] bnop .S1 naechster,5
+	callp .S2 feinweg,b3
+eqstufe:
 	mv .L1 a11,a4
 	mv .L1 a13,a6
 	mv .L2X a12,b4
@@ -475,10 +477,6 @@ lrunde:
 	stw .D2T2 b7,*+b4(4)
 	b .S1 lrunde
 	nop 5
-	.align 2
-sprung:
-	.word o_mute,o_fader,o_master,o_efx,o_send,o_pan,o_eq,o_lowcut,naechster
-	.word o_taste,o_dreh,o_typ,o_param,o_szene,o_wort,o_anwenden,o_komp,naechster,o_eqf,o_peq,o_byte,o_knie
 ; ---- op 14: scene word into the buffer (slot = number 0-215 in order, value = aux*128+value)
 	.section .wort,"ax"
 o_wort:
@@ -656,6 +654,7 @@ tonaus:
 	.include "neu.s"
 	.include "acht.s"
 	.include "peq.s"
+	.include "fein.s"
 ; ---------------- data ----------------
 	.section .tab,"a"
 	.align 2
@@ -669,3 +668,4 @@ ablage:	.word 0,0,0,0
 grenzen:
 	.word 0x000c0102,0x000a0480,0x00010180,0x00010480,0x000a013d,0x000a0161,0x000a033d,0x000a0102,0x00010101
 	.word 0x00370601,0x00060180,0x00010108,0x00020880,0x00010107,0x00d80880,0x00010101,0x00080680,0,0x00080579,0x00080c79,0x00801010,0x0008010d
+	.word 0x0038a080,0x00300380,0x003019ff

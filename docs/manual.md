@@ -1,6 +1,6 @@
 # User manual
 
-For custom firmware 1.48 and the website in this repository. Installation is described in the [README](../README.md#installation).
+For custom firmware 1.49 and the website in this repository. Installation is described in the [README](../README.md#installation).
 
 - [What the L-8 can do by itself, and what is new](#what-the-l-8-can-do-by-itself-and-what-is-new)
 - [What happens when they are off](#what-happens-when-they-are-off)
@@ -13,6 +13,7 @@ For custom firmware 1.48 and the website in this repository. Installation is des
 - [Gain targets, Hi-Z and −26 dB](#gain-targets-hi-z-and-26-db)
 - [Headphone knobs A to C](#headphone-knobs-a-to-c)
 - [Channel names and hidden channels](#channel-names-and-hidden-channels)
+- [Initialize](#initialize)
 - [Effect](#effect)
 - [Display](#display)
 - [What only works at the mixer](#what-only-works-at-the-mixer)
@@ -34,7 +35,7 @@ For custom firmware 1.48 and the website in this repository. Installation is des
 | Recorder, tempo, menus | yes | through the picture of the display |
 | Level meters | LEDs | live levels with peak and clip marks |
 | Spectrum behind the EQ | no | yes, calculated on the Mac |
-| Channel names, hidden channels | no | yes |
+| Channel names, colours, hidden channels | no | yes |
 | Undo and redo | no | the last 100 changes on each device |
 | Bypass for comparing | no | for EQ and compressor |
 | Gain targets | no | a note of where the GAIN knobs should be |
@@ -98,6 +99,8 @@ While that window is open, the Mac stays awake. Close it to stop.
 
 Double-tap a knob to reset it. Bright knobs with a coloured ring have been changed, pale ones are at their standard value.
 
+A muted channel shows a red bar with the mute symbol instead of its level.
+
 ## EQ
 
 ![EQ view](images/eq.png)
@@ -106,6 +109,8 @@ Tap the small curve at the top of a channel.
 
 - Drag the points: sideways for the frequency, up and down for the gain. **LC** is the Low Cut and only moves sideways. Double-tap a point to reset the whole band.
 - The knobs below show the same values, plus the Q of Mid. A high Q is narrow, a low one wide. **Std.** is the original behaviour, where Mid gets narrower the more you boost or cut.
+- Tap the number below a knob to type a value. This also works in the compressor view. Gains go in steps of 0.1 dB and frequencies in steps of 1 Hz. The Q only has fixed steps, so the page picks the nearest one and tells you which. For Mid, High and the free points, numbers below 20 count as kHz.
+- If you turn an EQ knob at the mixer, that band goes back to the mixer's own steps of 0.5 dB.
 - **Free points** shows the three additional points. Each has its own frequency (20 Hz to 19 kHz), gain (±15 dB), Q and switch.
 - **Bypass** sets the EQ to 0 dB and switches Low Cut off for comparing. Your values come back with the next tap. Switch bypass off before you save a scene at the mixer or stop the remote.
 - **Reset EQ** returns the frequencies and gains to standard and switches the free points off. Low Cut stays on or off as it is.
@@ -130,11 +135,13 @@ Tap the bar (**Details**) for the single settings:
 | Setting | Range | What it does |
 |---|---|---|
 | Threshold | 0 to −50 dB | above this level the signal is turned down |
-| Ratio | 1.5:1 to limiter | how strongly it is turned down |
+| Ratio | 1:1 to 20:1, then limiter | how strongly it is turned down |
 | Knee | 0 to 12 dB, standard 6 | how softly the compressor starts at the threshold |
 | Attack | 0.5 to 100 ms | how fast it reacts |
 | Release | 30 ms to 2 s | how fast it lets go |
 | Makeup | 0 to 12 dB | raises the channel again. **This makes it louder, so be careful with speakers.** |
+
+With the knobs, attack moves in steps of 0.5 ms and release in fixed steps. Typed values are finer: 0.1 ms for attack, 1 ms for release (2 ms above one second), 0.1 for the ratio and 0.1 dB for makeup. Threshold and knee go in whole dB.
 
 "manual" at the COMP knob means a single setting was changed. Turning COMP sets all of them again.
 
@@ -147,7 +154,7 @@ The compressor sits after the EQ. It affects the outputs, the headphones and the
 **Menu > Scenes**
 
 - **On the Mac:** enter a name and tap **Save**. Tapping a name loads the scene at once. **Back to the state before loading** undoes that. The button with the three dots overwrites, renames, moves or deletes. The scenes are stored in `remote/szenen.json`, so back that file up now and then.
-- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, knee and names. The storing of these new values inside the mixer has not been tested enough yet, so keep important scenes on the Mac too.
+- **In the L-8:** the seven internal scenes can be loaded from the page. Save them at the mixer or through the display. They also keep compressor, EQ frequencies, free points, knee, names and colours. The storing of these new values inside the mixer has not been tested enough yet, so keep important scenes on the Mac too.
 
 Loading a scene can change levels suddenly. The page doesn't ask first.
 
@@ -160,7 +167,7 @@ Loading a scene can change levels suddenly. The page doesn't ask first.
 **How to use it:**
 
 1. Set GAIN, Hi-Z and −26 dB at the mixer as usual.
-2. Drag the knobs on the page to the same position. The eleven marks are the same as on the mixer. Tap Hi-Z or −26 dB if the switch is pressed. This only changes the scale that is shown.
+2. Drag the knobs on the page to the same position. The eleven marks are the same as on the mixer. Tap Hi-Z or −26 dB if the switch is pressed. This only changes the scale that is shown. The value below each knob is the gain in dB. It was measured on one L-8 and is approximate.
 3. Save a scene on the Mac. The targets are saved with it.
 4. When you load that scene later, the page lists what to set at the mixer. Set it and tap each entry to tick it off.
 
@@ -180,9 +187,21 @@ I found no way to read the headphone knob for **MASTER**, so it is missing. The 
 
 **Menu > Channels**
 
+The colour field next to each name offers eight colours and **No colour**. A coloured channel gets a stripe at the top and its name is shown on that colour, so you find it faster. A yellow dot next to a name in the fader view means that the compressor is on.
+
 Names can have up to 14 characters. Hidden channels disappear from the page on all devices, and the others get wider. They keep running in the mixer. If a hidden channel receives a signal, a warning appears. **Show** brings it back, **That's intended** hides the warning on this device.
 
 In the mixer's own scenes there is room for 15 bytes per name, and accented letters count twice.
+
+## Initialize
+
+**Menu > Initialize** puts the mixer back to a clean start. The page asks first.
+
+- All channels are muted, and their faders go to 0 dB in MASTER and MIX A to C.
+- EQ, compressor, effect send, pan, Low Cut, names, colours, hidden channels and gain targets are reset.
+- MASTER and the effect stay as they are.
+
+The arrow for undo brings the previous state back.
 
 ## Effect
 
@@ -232,7 +251,7 @@ These may follow if enough people ask for them. Please open an issue.
 | Problem | What to do |
 |---|---|
 | "L-8 not found" | Is the mixer on and connected by USB? Try another cable or port. |
-| Connected, but no reaction | Is version 1.48 installed? `FLASH CHECK` must show `Cksm BB10`. |
+| Connected, but no reaction | Is version 1.49 installed? `FLASH CHECK` must show `Cksm 7967`. |
 | The tablet can't connect | Same Wi-Fi? Guest networks often block devices from each other. Did you allow `node` in the macOS firewall? |
 | No spectrum | Set AUDIO I/F to PC/Mac, allow the microphone for the Terminal, don't use 96 kHz. |
 | Compressors and free points switched off by themselves | The overload protection stepped in. Use fewer of them and switch them on again. |

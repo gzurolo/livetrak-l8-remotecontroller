@@ -29,6 +29,7 @@ eqhaken:
 	[a1] mv .L1 a19,a18
 	[a2] mv .L1 a26,a18
 	callp .S2 basis,b3
+	callp .S2 dbfein,b3
 ; type 8 high, 9 low, 10 mid
 	mvk .S2 8,b18
 	cmpeq .L2 b8,b18,b0
@@ -55,7 +56,7 @@ eqhaken:
 	nop 1
 	[a2] mvkl .S1 0x41a00000,a21
 	[a2] mvkh .S1 0x41a00000,a21
-	callp .S2 wandel,b3
+	callp .S2 hakhz,b3
 	[a2] mv .L2X a22,b4
 	[a2] b .S1 eqguete
 	nop 5
@@ -142,7 +143,7 @@ lcsetz:
 	mv .L1 a4,a10
 	mvkl .S1 0x41a00000,a21
 	mvkh .S1 0x41a00000,a21
-	callp .S2 wandel,b3
+	callp .S2 lchz,b3
 	mvkl .S1 0x3f34fdf4,a8
 	mvkh .S1 0x3f34fdf4,a8
 	mvk .S1 0,a6
@@ -210,7 +211,7 @@ lwert:
 	[!a1] mv .L1 a7,a13
 	mv .L1 a12,a1
 	[!a1] extu .S1 a13,31,31,a13
-	callp .S2 kstelle,b3
+	callp .S2 kfein,b3
 	mv .L1 a12,a1
 	[a1] b .S1 lwert
 	[a1] sub .L1 a12,1,a12
@@ -264,7 +265,7 @@ kvorhanden:
 	[!a1] set .S1 a4,7,7,a4
 	stb .D1T1 a4,*+a3[a12]
 	or .L1 1,a15,a15
-	callp .S2 kstelle,b3
+	callp .S2 kfein,b3
 	b .S1 naechster
 	nop 5
 ; ---- op 18: slot = channel 0-7, extra 0 low cut, 1 low, 2 mid, 3 high, 4 Q of mid; value 0 = default

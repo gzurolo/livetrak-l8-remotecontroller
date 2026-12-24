@@ -2,13 +2,13 @@
 
 Unofficial custom firmware and a browser-based remote control for the Zoom LiveTrak L-8. Move the faders, EQ and effects from a tablet or computer, and add things the mixer never had: a compressor on every channel, three free EQ points per channel, adjustable EQ frequencies and as good as unlimited scenes.
 
-![Demo: faders, EQ, compressor and scenes](docs/demo.gif)
+![Demo: a tablet controls the mixer, then faders, EQ and compressor on the website](docs/demo.gif)
 
-[Short Video](https://github.com/user-attachments/assets/6af7f7fc-1a9e-483f-9430-21bce79577f4)
+[Short video with sound](docs/demo.mp4)
 
 
 
-*Pictures and video show a simulated mixer with made-up channels. The sound in the video is simulated too and was not recorded from an L-8: EQ and compressor follow the same formulas as this project, the reverb is only an imitation. Music and voice are computer-generated.*
+*Pictures and video show a simulated mixer with made-up channels. The mixer, the tablet and the desk in the video are computer animation, not a recording. The sound in the video is simulated too and was not recorded from an L-8: EQ and compressor follow the same formulas as this project, the reverb is only an imitation. Music and voice are computer-generated.*
 
 > [!CAUTION]
 > **Use at your own risk.** Flashing custom firmware can make your mixer permanently unusable and probably costs you the warranty. Nobody involved in this project is liable for damaged mixers, lost recordings, damaged speakers or hearing. If you can't afford to lose the mixer, don't flash it.

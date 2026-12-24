@@ -524,8 +524,8 @@ PLATZ.forEach((p,i)=>{const g=mach('div','zug',$('kan')),z=mach('div','klangfeld
   const gain=(z,t,unter)=>['high','mid','low'].map((f,b)=>dreh(z(b),i,t?f.toUpperCase():'',['High','Mid','Low'][b],60,w=>[6,p,b,w],()=>K()[f],eq,30,'HML'[b],unter));
   const lcTaste=(z,t)=>{const x=mach('button','taste lc',z);return[x,schalte(x,nm+' Low Cut',w=>[7,p,0,w],()=>K().lc)];};
   const [h,m]=gain(b=>z,true),l=alle[alle.length-1];kompKnopf(z,i);
-  dreh(z,i,'PAN',T('Panorama'),96,w=>[5,p,0,w],()=>K().pan,w=>w===48?T('Mitte'):(w<48?'L ':'R ')+Math.round(Math.abs(w-48)/48*100),48,'P');
   dreh(z,i,'EFX',T('Effekt'),60,w=>[4,p,0,w],()=>K().efx,w=>w?dB(SDB[w]):T('aus'),0,'E');
+  dreh(z,i,'PAN',T('Panorama'),96,w=>[5,p,0,w],()=>K().pan,w=>w===48?T('Mitte'):(w<48?'L ':'R ')+Math.round(Math.abs(w-48)/48*100),48,'P');
   const [t,ts]=lcTaste(z);t.textContent='LOW CUT';lcFeld.push(mach('small','',t));
   // EQ view: four cards per channel in the order of the curve
   const pn=mach('div','eqc',$('eqp'));pn.hidden=true;const kt=[['LOW CUT','75 Hz','C'],['LOW','100 Hz','L'],['MID',dez('2.5 kHz'),'M'],['HIGH','10 kHz','H']].map(([n,f,c])=>{const k=mach('div','ec',pn);k.style.setProperty('--f',FARBE[c]);const o=mach('h2','',k);o.textContent=n;mach('i','',o).textContent=f;return mach('div','',k);});

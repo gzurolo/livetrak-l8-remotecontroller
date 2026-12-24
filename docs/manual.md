@@ -94,7 +94,7 @@ While that window is open, the Mac stays awake. Close it to stop.
 
 ![Sound view](images/sound.png)
 
-**Show sound** changes the channels from faders to EQ, compressor, pan, effect and Low Cut. **Back to faders** goes back.
+**Show sound** changes the channels from faders to EQ, compressor, effect, pan and Low Cut. **Back to faders** goes back. EFX is above PAN because the signal for the effect is taken before PAN, so PAN does not change what the effect gets.
 
 Double-tap a knob to reset it. Bright knobs with a coloured ring have been changed, pale ones are at their standard value.
 
